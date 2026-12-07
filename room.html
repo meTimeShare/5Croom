@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5C Room</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #1a1a1f; font-family: sans-serif; }
+  #legend { position: fixed; top: 10px; left: 10px; color: #fff; font-size: 14px;
+            background: rgba(0,0,0,0.5); padding: 10px 14px; border-radius: 8px; line-height: 1.7; }
+  #info { position: fixed; bottom: 10px; left: 10px; right: 10px; max-width: 420px; color: #fff;
+          background: rgba(0,0,0,0.65); padding: 12px 16px; border-radius: 10px; line-height: 1.6; }
+  #info h3 { margin: 0 0 6px 0; font-size: 17px; }
+  #info p { margin: 0; font-size: 14px; }
+  #toggle { position: fixed; top: 10px; right: 10px; font-size: 16px; padding: 10px 16px;
+            border: none; border-radius: 8px; background: rgba(0,0,0,0.6); color: #fff; cursor: pointer; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="legend">
+  1 Connie · Arrive（入口，綠）<br>
+  2 Concept · Gear（衣櫃，棕）<br>
+  3 Connects · Mini Bar（酒紅）<br>
+  4 Confidence · Desk（藍）<br>
+  5 Continue · Live Bed（紫）
+</div>
+<button id="toggle">🌙 夜晚</button>
+<div id="info">
+  <h3>點擊任何一件傢俬</h3>
+  <p>睇下每個位置嘅功能。</p>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87b5d9);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(8, 8, 11);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1, 0);
+controls.update();
+
+const ambient = new THREE.AmbientLight(0xffffff, 0.8);
+scene.add(ambient);
+const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+sun.position.set(5, 10, 7);
+scene.add(sun);
+
+function mat(color) {
+  return new THREE.MeshStandardMaterial({ color });
+}
+
+function box(w, h, d, color, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+  m.position.set(x, y, z);
+  scene.add(m);
+  return m;
+}
+
+function part(group, w, h, d, color, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+  m.position.set(x, y, z);
+  group.add(m);
+  return m;
+}
+
+function cup(group, color, x, y, z) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.15, 16), mat(color));
+  m.position.set(x, y, z);
+  group.add(m);
+  return m;
+}
+
+function makeGroup(x, y, z) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  scene.add(g);
+  return g;
+}
+
+box(10, 0.2, 8, 0xd8cbb8, 0, -0.1, 0);
+box(10, 4, 0.2, 0xeeeeee, 0, 2, -4);
+box(0.2, 4, 8, 0xe4e4e4, -5, 2, 0);
+
+const windowPane = box(1.4, 1.4, 0.04, 0xbfe3ff, -3.9, 2.3, -3.88);
+windowPane.material.emissive.setHex(0x335577);
+
+const entry = makeGroup(-3, 0, 3);
+part(entry, 2, 0.1, 1.4, 0x4caf50, 0, 0.05, 0);
+part(entry, 0.8, 0.4, 0.4, 0x6d4c41, 1.4, 0.2, 0);
+part(entry, 0.2, 0.05, 0.1, 0xffc107, 0, 0.12, 0);
+
+const wardrobe = makeGroup(-4.4, 0, 0);
+part(wardrobe, 1.2, 3, 3, 0x8d6e4b, 0, 1.5, 0);
+part(wardrobe, 0.05, 2.6, 1.35, 0xa68560, 0.63, 1.5, -0.7);
+part(wardrobe, 0.05, 2.6, 1.35, 0xa68560, 0.63, 1.5, 0.7);
+part(wardrobe, 0.05, 0.4, 0.06, 0xffc107, 0.68, 1.5, -0.15);
+part(wardrobe, 0.05, 0.4, 0.06, 0xffc107, 0.68, 1.5, 0.15);
+
+const bar = makeGroup(-1.5, 0, -3.5);
+part(bar, 3, 1.2, 0.8, 0x7b1e3a, 0, 0.6, 0);
+part(bar, 3.1, 0.08, 0.9, 0x2b2b2b, 0, 1.24, 0);
+part(bar, 0.6, 0.5, 0.5, 0xb0b0b0, -0.8, 1.53, 0);
+cup(bar, 0xffffff, 0.5, 1.36, 0.1);
+cup(bar, 0xffffff, 0.9, 1.36, 0.1);
+
+const desk = makeGroup(2, 0, -3.3);
+part(desk, 2.4, 0.08, 1.2, 0x3b6fb6, 0, 0.8, 0);
+part(desk, 0.08, 0.8, 0.08, 0x2a4f85, -1.1, 0.4, -0.5);
+part(desk, 0.08, 0.8, 0.08, 0x2a4f85, 1.1, 0.4, -0.5);
+part(desk, 0.08, 0.8, 0.08, 0x2a4f85, -1.1, 0.4, 0.5);
+part(desk, 0.08, 0.8, 0.08, 0x2a4f85, 1.1, 0.4, 0.5);
+part(desk, 0.1, 0.3, 0.1, 0x222222, 0, 0.99, -0.3);
+
+part(desk, 0.9, 0.55, 0.05, 0x111111, 0, 1.4, -0.3);
+
+const screenPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.45), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+screenPanel.position.set(0, 1.4, -0.27);
+desk.add(screenPanel);
+
+part(desk, 0.6, 0.03, 0.2, 0x333333, 0, 0.86, 0.15);
+
+const bed = makeGroup(3.8, 0, 1.5);
+part(bed, 2, 0.4, 3.4, 0x4a3b63, 0, 0.2, 0);
+part(bed, 1.9, 0.25, 3.2, 0x7e57c2, 0, 0.52, 0);
+part(bed, 0.9, 0.15, 0.5, 0xffffff, 0, 0.72, -1.3);
+part(bed, 1.9, 0.1, 1.6, 0x5e3fa3, 0, 0.68, 0.7);
+part(bed, 2, 1, 0.1, 0x6d4c41, 0, 0.7, -1.75);
+
+const lamps = [
+  new THREE.PointLight(0xffd9a0, 12, 0, 2),
+  new THREE.PointLight(0xffd9a0, 10, 0, 2),
+  new THREE.PointLight(0xffd9a0, 10, 0, 2)
+];
+lamps[0].position.set(2, 2.5, -2.5);
+lamps[1].position.set(-1.5, 2.2, -2.8);
+lamps[2].position.set(3.8, 2, 0.5);
+lamps.forEach(l => { l.visible = false; scene.add(l); });
+
+const screenLight = new THREE.PointLight(0x66aaff, 3, 0, 2);
+screenLight.position.set(2, 1.5, -2.6);
+screenLight.visible = false;
+scene.add(screenLight);
+
+let night = false;
+
+const toggleBtn = document.getElementById('toggle');
+toggleBtn.addEventListener('click', () => {
+  night = !night;
+  scene.background.setHex(night ? 0x0b0d1a : 0x87b5d9);
+  ambient.intensity = night ? 0.15 : 0.8;
+  sun.intensity = night ? 0.1 : 0.8;
+  windowPane.material.color.setHex(night ? 0x1a2a55 : 0xbfe3ff);
+  windowPane.material.emissive.setHex(night ? 0x0a1230 : 0x335577);
+  lamps.forEach(l => { l.visible = night; });
+
+screenLight.visible = night;
+  screenPanel.material.color.setHex(night ? 0x66ccff : 0x111111); 
+
+ toggleBtn.textContent = night ? '☀️ 日間' : '🌙 夜晚';
+});
+
+const zones = [
+  { group: entry, title: "CONNIE · ARRIVE",
+    text: "入口、鞋、鎖匙、回到自己。" },
+  { group: wardrobe, title: "CONCEPT · GEAR",
+    text: "衣櫃、裝備、收納、你所有實戰經驗的資料庫。" },
+  { group: bar, title: "CONNECTS · MINI BAR",
+    text: "Espresso、兩隻杯、對話、招待、一杯咖啡開始的連結。" },
+  { group: desk, title: "CONFIDENCE · COMPUTER DESK",
+    text: "創作、計劃、工作、把想法變成作品的控制台。" },
+  { group: bed, title: "CONTINUE · LIVE BED",
+    text: "休息、閱讀、恢復、明天繼續。" }
+];
+zones.forEach((z, i) => { z.group.userData.zone = i; });
+
+function setGlow(group, hex) {
+  group.traverse((o) => {
+    
+if (o.isMesh && o.material.emissive) o.material.emissive.setHex(hex);
+
+
+  });
+}
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const infoTitle = document.querySelector('#info h3');
+const infoText = document.querySelector('#info p');
+let selected = null;
+let downX = 0, downY = 0;
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  downX = e.clientX;
+  downY = e.clientY;
+});
+
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (Math.abs(e.clientX - downX) > 5 || Math.abs(e.clientY - downY) > 5) return;
+  pointer.x = (e.clientX / innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(zones.map(z => z.group), true);
+  if (selected) setGlow(selected.group, 0x000000);
+  selected = null;
+  if (hits.length > 0) {
+    let o = hits[0].object;
+    while (o && o.userData.zone === undefined) o = o.parent;
+    if (o) {
+      selected = zones[o.userData.zone];
+      setGlow(selected.group, 0x444444);
+      infoTitle.textContent = selected.title;
+      infoText.textContent = selected.text;
+      return;
+    }
+  }
+  infoTitle.textContent = "點擊任何一件傢俬";
+  infoText.textContent = "睇下每個位置嘅功能。";
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+renderer.setAnimationLoop(() => renderer.render(scene, camera));
+</script>
+</body>
+</html>
