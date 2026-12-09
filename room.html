@@ -24,11 +24,11 @@
 </head>
 <body>
 <div id="legend">
-  1 Connie · Arrive（入口，綠）<br>
-  2 Concept · Gear（衣櫃，棕）<br>
-  3 Connects · Mini Bar（酒紅）<br>
-  4 Confidence · Desk（藍）<br>
-  5 Continue · Live Bed（紫）
+  1 Connie · Arrive<br>
+  2 Concept · Gear<br>
+  3 Connects · Mini Bar<br>
+  4 Confidence · Desk<br>
+  5 Continue · Live Bed
 </div>
 <button id="toggle">🌙 夜晚</button>
 <div id="info">
@@ -95,63 +95,469 @@ box(10, 0.2, 8, 0xd8cbb8, 0, -0.1, 0);
 box(10, 4, 0.2, 0xeeeeee, 0, 2, -4);
 box(0.2, 4, 8, 0xe4e4e4, -5, 2, 0);
 
-const windowPane = box(1.4, 1.4, 0.04, 0xbfe3ff, -3.9, 2.3, -3.88);
+box(3, 0.2, 4, 0xcfd8dc, 6.5, -0.1, -2);
+box(3, 4, 0.2, 0xeeeeee, 6.5, 2, -4);
+box(0.2, 4, 4, 0xe4e4e4, 8, 2, -2);
+
+const glassWall = new THREE.Mesh(
+  new THREE.BoxGeometry(0.08, 3.6, 4),
+  new THREE.MeshStandardMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.25, depthWrite: false })
+);
+glassWall.position.set(5, 1.8, -2);
+
+scene.add(glassWall);
+
+const shower = makeGroup(7.1, 0, -3.1);
+part(shower, 1.6, 0.08, 1.6, 0x90a4ae, 0, 0.04, 0);
+
+const showerGlassMat = new THREE.MeshStandardMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.25, depthWrite: false });
+const showerGlassFront = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.6, 0.04), showerGlassMat);
+showerGlassFront.position.set(0, 1.3, 0.8);
+shower.add(showerGlassFront);
+const showerGlassSide = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.6, 1.6), showerGlassMat);
+showerGlassSide.position.set(-0.8, 1.3, 0);
+shower.add(showerGlassSide);
+
+part(shower, 0.08, 3.2, 0.08, 0xcfd8dc, 0, 1.6, -0.75);
+part(shower, 0.08, 0.08, 0.75, 0xcfd8dc, 0, 3.2, -0.38);
+const rainHead = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.06, 32), new THREE.MeshStandardMaterial({ color: 0xeceff1 }));
+rainHead.position.set(0, 3.12, 0);
+shower.add(rainHead);
+
+const toilet = makeGroup(7.55, 0, -1.2);
+toilet.rotation.y = -Math.PI / 2;
+const porcelain = 0xffffff;
+part(toilet, 0.4, 0.45, 0.18, porcelain, 0, 0.65, -0.28);
+part(toilet, 0.42, 0.04, 0.2, 0xf5f5f5, 0, 0.9, -0.28);
+part(toilet, 0.08, 0.02, 0.05, 0xcfd8dc, 0, 0.93, -0.28);
+part(toilet, 0.28, 0.4, 0.3, porcelain, 0, 0.2, -0.08);
+const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.18, 24), mat(porcelain));
+bowl.scale.z = 1.3;
+bowl.position.set(0, 0.4, 0.08);
+toilet.add(bowl);
+const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.03, 24), mat(0xf0f0f0));
+seat.scale.z = 1.3;
+seat.position.set(0, 0.5, 0.08);
+toilet.add(seat);
+const water = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.005, 24), mat(0x9ec9e0));
+water.scale.z = 1.3;
+water.position.set(0, 0.516, 0.08);
+toilet.add(water);
+
+const roundMirror = new THREE.Mesh(
+  new THREE.CircleGeometry(0.5, 48),
+  new THREE.MeshStandardMaterial({ color: 0xbcd4e6, metalness: 0.1, roughness: 0.05 })
+);
+roundMirror.position.set(5.65, 1.75, -3.89);
+scene.add(roundMirror);
+
+
+part(scene, 1.2, 0.8, 0.55, 0x8e8e8e, 5.65, 0.4, -3.625);
+[-0.4, 0, 0.4].forEach((dx) => {
+  part(scene, 0.38, 0.72, 0.02, 0x9e9e9e, 5.65 + dx, 0.4, -3.34);
+  part(scene, 0.02, 0.1, 0.02, 0xcfd8dc, 5.65 + dx, 0.62, -3.325);
+});
+part(scene, 1.2, 0.04, 0.55, 0xffffff, 5.65, 0.82, -3.625);
+
+const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.2, 32), mat(0xffffff));
+basin.scale.z = 0.55;
+basin.position.set(5.65, 0.94, -3.58);
+scene.add(basin);
+const basinWater = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.005, 32), mat(0xe3f2fd));
+basinWater.scale.z = 0.55;
+basinWater.position.set(5.65, 1.035, -3.58);
+scene.add(basinWater);
+
+part(scene, 0.03, 0.28, 0.03, 0xcfd8dc, 5.65, 0.98, -3.86);
+part(scene, 0.03, 0.03, 0.16, 0xcfd8dc, 5.65, 1.12, -3.8);
+
+
+
+
+
+
+
+const windowPane = box(4.8, 1.65, 0.04, 0xbfe3ff, -1.9, 2.675, -3.88);
 windowPane.material.emissive.setHex(0x335577);
+box(4.9, 0.06, 0.25, 0xeeeeee, -1.9, 1.82, -3.78);
 
-const entry = makeGroup(-3, 0, 3);
-part(entry, 2, 0.1, 1.4, 0x4caf50, 0, 0.05, 0);
-part(entry, 0.8, 0.4, 0.4, 0x6d4c41, 1.4, 0.2, 0);
-part(entry, 0.2, 0.05, 0.1, 0xffc107, 0, 0.12, 0);
+box(4.9, 0.06, 0.08, 0xeeeeee, -1.9, 3.5, -3.85);
 
-const wardrobe = makeGroup(-4.4, 0, 0);
-part(wardrobe, 1.2, 3, 3, 0x8d6e4b, 0, 1.5, 0);
-part(wardrobe, 0.05, 2.6, 1.35, 0xa68560, 0.63, 1.5, -0.7);
-part(wardrobe, 0.05, 2.6, 1.35, 0xa68560, 0.63, 1.5, 0.7);
-part(wardrobe, 0.05, 0.4, 0.06, 0xffc107, 0.68, 1.5, -0.15);
-part(wardrobe, 0.05, 0.4, 0.06, 0xffc107, 0.68, 1.5, 0.15);
+const sideWindow = box(0.04, 1.65, 1.4, 0xbfe3ff, -4.88, 2.4, -2.3);
+sideWindow.material = windowPane.material;
 
-const bar = makeGroup(-1.5, 0, -3.5);
+box(0.08, 0.06, 1.5, 0xeeeeee, -4.86, 1.55, -2.3);
+box(0.08, 0.06, 1.5, 0xeeeeee, -4.86, 3.25, -2.3);
+
+[-3.0, -2.3, -1.6].forEach((z) => box(0.08, 1.65, 0.06, 0xeeeeee, -4.86, 2.4, z));
+
+[-4.3, -3.1, -1.9, -0.7, 0.5].forEach((x) => box(0.06, 1.65, 0.08, 0xeeeeee, x, 2.675, -3.85));
+
+const rose = makeGroup(-2.9, 1.85, -3.78);
+const vase = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.08, 0.06, 0.25, 20),
+  new THREE.MeshStandardMaterial({ color: 0xdfe9f0, transparent: true, opacity: 0.6 })
+);
+vase.position.set(0, 0.125, 0);
+rose.add(vase);
+
+const roseSway = new THREE.Group();
+roseSway.position.set(0, 0.25, 0);
+rose.add(roseSway);
+
+const stem = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.012, 0.012, 0.55, 8),
+  new THREE.MeshStandardMaterial({ color: 0x2e7d32 })
+);
+stem.position.set(0, 0.2, 0);
+roseSway.add(stem);
+
+const leafMat = new THREE.MeshStandardMaterial({ color: 0x388e3c });
+const leafA = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), leafMat);
+leafA.scale.set(1.6, 0.3, 0.8);
+leafA.position.set(0.06, 0.1, 0);
+leafA.rotation.z = 0.5;
+roseSway.add(leafA);
+const leafB = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), leafMat);
+leafB.scale.set(1.6, 0.3, 0.8);
+leafB.position.set(-0.06, 0.2, 0);
+leafB.rotation.z = -0.5;
+roseSway.add(leafB);
+
+const petalMat = new THREE.MeshStandardMaterial({ color: 0x7b1e3a });
+const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), petalMat);
+bloom.scale.set(1, 0.85, 1);
+bloom.position.set(0, 0.5, 0);
+roseSway.add(bloom);
+for (let i = 0; i < 5; i++) {
+  const a = (i / 5) * Math.PI * 2;
+  const petal = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), petalMat);
+  petal.scale.set(1, 0.9, 0.6);
+  petal.position.set(Math.cos(a) * 0.07, 0.5, Math.sin(a) * 0.07);
+  petal.rotation.y = -a;
+  roseSway.add(petal);
+}
+
+
+const entry = makeGroup(0, 0, 0);
+const doorSet = new THREE.Group();
+const mirrorSet = new THREE.Group();
+entry.add(doorSet);
+entry.add(mirrorSet);
+
+part(doorSet, 1.2, 0.1, 1.8, 0x4caf50, -4.0, 0.05, 2.7);
+part(doorSet, 0.1, 0.05, 0.2, 0xffc107, -4.0, 0.12, 2.7);
+
+part(doorSet, 0.08, 3.4, 1.6, 0xffffff, -4.86, 1.7, 2.7);
+part(doorSet, 0.02, 1.2, 1.2, 0xf2f2f2, -4.815, 2.5, 2.7);
+part(doorSet, 0.02, 1.2, 1.2, 0xf2f2f2, -4.815, 0.95, 2.7);
+part(doorSet, 0.06, 0.5, 0.06, 0xcfd8dc, -4.8, 1.6, 3.35);
+part(doorSet, 0.1, 3.5, 0.06, 0xcfd8dc, -4.86, 1.75, 1.87);
+part(doorSet, 0.1, 3.5, 0.06, 0xcfd8dc, -4.86, 1.75, 3.53);
+part(doorSet, 0.1, 0.06, 1.72, 0xcfd8dc, -4.86, 3.45, 2.7);
+
+part(mirrorSet, 0.06, 3.9, 1.8, 0xd7ccc8, -4.86, 1.95, 0);
+const mirrorGlass = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.56, 3.7),
+  new THREE.MeshStandardMaterial({ color: 0xbcd4e6, metalness: 0.1, roughness: 0.05 })
+);
+mirrorGlass.position.set(-4.8, 1.95, 0);
+mirrorGlass.rotation.y = Math.PI / 2;
+mirrorSet.add(mirrorGlass);
+
+doorSet.position.z = -3.2;
+mirrorSet.position.z = 1.6;
+
+
+
+const wardrobe = makeGroup(-3.4, 0, 3.28);
+wardrobe.rotation.y = Math.PI / 2;
+
+part(wardrobe, 0.02, 3, 3, 0x8e8e8e, -0.61, 1.5, 0);
+const wGrey = 0x8e8e8e;
+part(wardrobe, 0.05, 3, 3, 0xe0e0e0, -0.575, 1.5, 0);
+part(wardrobe, 1.2, 3, 0.05, wGrey, 0, 1.5, -1.475);
+part(wardrobe, 1.2, 3, 0.05, wGrey, 0, 1.5, 1.475);
+part(wardrobe, 1.2, 0.05, 3, wGrey, 0, 2.975, 0);
+part(wardrobe, 1.2, 0.05, 3, wGrey, 0, 0.025, 0);
+part(wardrobe, 1.1, 2.9, 0.04, 0xbdbdbd, 0, 1.5, 0);
+
+const coatColors = [0x1a237e, 0x33691e, 0xe65100, 0x37474f, 0x6d4c41, 0x1565c0, 0x827717];
+part(wardrobe, 0.03, 0.03, 1.4, 0xb0b0b0, 0, 2.6, -0.75);
+coatColors.forEach((c, k) => part(wardrobe, 0.4, 0.9, 0.08, c, 0, 2.1, -1.35 + k * 0.2));
+part(wardrobe, 1.1, 0.03, 1.4, 0x9e9e9e, 0, 1.0, -0.75);
+part(wardrobe, 0.3, 0.3, 0.14, 0x4e342e, 0.1, 1.17, -1.25);
+part(wardrobe, 0.3, 0.3, 0.14, 0x4e342e, 0.1, 1.17, -1.05);
+part(wardrobe, 0.4, 0.5, 0.3, 0x37474f, 0.1, 1.27, -0.55);
+const helmet = new THREE.Mesh(
+  new THREE.SphereGeometry(0.16, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+  mat(0xffc107)
+);
+helmet.position.set(-0.1, 1.015, -0.2);
+wardrobe.add(helmet);
+part(wardrobe, 0.5, 0.3, 0.4, 0xd32f2f, 0, 0.2, -0.75);
+
+[0.75, 1.35, 1.95, 2.55].forEach((y, r) => {
+  part(wardrobe, 1.1, 0.03, 1.4, 0x9e9e9e, 0, y, 0.75);
+  for (let k = 0; k < 4; k++) {
+    part(wardrobe, 0.4, 0.2, 0.28, coatColors[(k + r) % coatColors.length], 0, y + 0.115, 0.2 + k * 0.33);
+  }
+});
+part(wardrobe, 0.5, 0.4, 0.9, 0x455a64, 0, 0.25, 0.75);
+
+const doorA = new THREE.Group();
+doorA.position.set(0.62, 0, -1.4);
+wardrobe.add(doorA);
+part(doorA, 0.05, 2.6, 1.35, 0xfafafa, 0, 1.5, 0.675);
+part(doorA, 0.05, 0.4, 0.06, 0xffc107, 0.05, 1.5, 1.2);
+
+const doorB = new THREE.Group();
+doorB.position.set(0.62, 0, 1.4);
+wardrobe.add(doorB);
+part(doorB, 0.05, 2.6, 1.35, 0xfafafa, 0, 1.5, -0.675);
+part(doorB, 0.05, 0.4, 0.06, 0xffc107, 0.05, 1.5, -1.2);
+
+let wardrobeOpen = false;
+
+const wardrobeGlassMat = new THREE.MeshStandardMaterial({
+  color: 0xbfe3ff, transparent: true, opacity: 0.25, depthWrite: false
+});
+const wardrobeGlass = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.6, 0.06), wardrobeGlassMat);
+wardrobeGlass.position.set(-2.9, 1.8, 3.96);
+scene.add(wardrobeGlass);
+box(4.2, 0.06, 0.1, 0xeeeeee, -2.9, 0.03, 3.96);
+box(4.2, 0.06, 0.1, 0xeeeeee, -2.9, 3.6, 3.96);
+box(0.08, 3.6, 0.1, 0xeeeeee, -0.8, 1.8, 3.96);
+
+
+const bar = makeGroup(-3.3, 0, -3.5);
 part(bar, 3, 1.2, 0.8, 0x7b1e3a, 0, 0.6, 0);
 part(bar, 3.1, 0.08, 0.9, 0x2b2b2b, 0, 1.24, 0);
 part(bar, 0.6, 0.5, 0.5, 0xb0b0b0, -0.8, 1.53, 0);
 cup(bar, 0xffffff, 0.5, 1.36, 0.1);
 cup(bar, 0xffffff, 0.9, 1.36, 0.1);
 
-const desk = makeGroup(2, 0, -3.3);
-part(desk, 2.4, 0.08, 1.2, 0x3b6fb6, 0, 0.8, 0);
-part(desk, 0.08, 0.8, 0.08, 0x2a4f85, -1.1, 0.4, -0.5);
-part(desk, 0.08, 0.8, 0.08, 0x2a4f85, 1.1, 0.4, -0.5);
-part(desk, 0.08, 0.8, 0.08, 0x2a4f85, -1.1, 0.4, 0.5);
-part(desk, 0.08, 0.8, 0.08, 0x2a4f85, 1.1, 0.4, 0.5);
-part(desk, 0.1, 0.3, 0.1, 0x222222, 0, 0.99, -0.3);
+const desk = makeGroup(3.5, 0, 2.6);
+part(desk, 2.4, 0.08, 1.2, 0xffffff, 0, 0.8, 0);
+part(desk, 0.08, 0.8, 1.0, 0xe6e6e6, -1.1, 0.4, 0);
+part(desk, 0.08, 0.8, 1.0, 0xe6e6e6, 1.1, 0.4, 0);
 
-part(desk, 0.9, 0.55, 0.05, 0x111111, 0, 1.4, -0.3);
+const navy = 0x14224f;
+const laptop = new THREE.Group();
+laptop.position.set(0.75, 0.84, 0.05);
+laptop.rotation.y = -2.4;
+desk.add(laptop);
+part(laptop, 0.5, 0.02, 0.35, navy, 0, 0.01, 0);
+part(laptop, 0.42, 0.005, 0.15, 0x22356f, 0, 0.0225, -0.04);
+part(laptop, 0.15, 0.004, 0.08, 0x2d4585, 0, 0.0225, 0.11);
+const lid = new THREE.Group();
+lid.position.set(0, 0.02, -0.175);
+lid.rotation.x = -0.25;
+laptop.add(lid);
+part(lid, 0.5, 0.34, 0.015, navy, 0, 0.17, 0);
+const screenPanel = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.46, 0.3),
+  new THREE.MeshBasicMaterial({ color: 0x111111 })
+);
+screenPanel.position.set(0, 0.17, 0.009);
+lid.add(screenPanel);
 
-const screenPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.45), new THREE.MeshBasicMaterial({ color: 0x111111 }));
-screenPanel.position.set(0, 1.4, -0.27);
-desk.add(screenPanel);
 
-part(desk, 0.6, 0.03, 0.2, 0x333333, 0, 0.86, 0.15);
+const bed = makeGroup(3.5, 0, -1.75);bed.rotation.y = Math.PI;
 
-const bed = makeGroup(3.8, 0, 1.5);
-part(bed, 2, 0.4, 3.4, 0x4a3b63, 0, 0.2, 0);
-part(bed, 1.9, 0.25, 3.2, 0x7e57c2, 0, 0.52, 0);
-part(bed, 0.9, 0.15, 0.5, 0xffffff, 0, 0.72, -1.3);
-part(bed, 1.9, 0.1, 1.6, 0x5e3fa3, 0, 0.68, 0.7);
-part(bed, 2, 1, 0.1, 0x6d4c41, 0, 0.7, -1.75);
+part(bed, 2.8, 0.4, 4.2, 0xd9cfbf, 0, 0.2, 0);
+part(bed, 2.7, 0.3, 4.0, 0xf5efe0, 0, 0.55, 0);
+part(bed, 2.72, 0.12, 2.3, 0xe8dcc4, 0, 0.76, -0.8);
+part(bed, 2.8, 1.3, 0.12, 0xcbbfa8, 0, 0.85, 2.16);
+
+[-0.7, 0.7].forEach((px) => {
+  const p = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 32, 20),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 })
+  );
+  p.scale.set(0.45, 0.12, 0.3);
+  p.position.set(px, 0.8, 1.6);
+  p.rotation.x = 0.1;
+  bed.add(p);
+});
+
+
+const shelf = makeGroup(-0.5, 0, -3.7);
+const woodColor = 0xc8a97e;
+part(shelf, 2.4, 1.5, 0.04, woodColor, 0, 0.75, -0.15);
+part(shelf, 0.05, 1.5, 0.35, woodColor, -1.175, 0.75, 0);
+part(shelf, 0.05, 1.5, 0.35, woodColor, 1.175, 0.75, 0);
+part(shelf, 2.4, 0.04, 0.35, woodColor, 0, 1.48, 0);
+[0.02, 0.52, 1.02].forEach((y) => {
+  part(shelf, 2.3, 0.04, 0.33, woodColor, 0, y, 0);
+});
+
+const bookColors = [0x7b1e3a, 0x3b6fb6, 0x4caf50, 0xf5efe0, 0xffc107, 0x7e57c2, 0x37474f];
+[0.02, 0.52, 1.02].forEach((boardY, level) => {
+  let x = -1.12;
+  let i = 0;
+  while (x < 1.06) {
+    const w = 0.06 + ((i * 3 + level) % 3) * 0.02;
+    const h = 0.28 + ((i * 5 + level * 2) % 4) * 0.04;
+    const color = bookColors[(i * 3 + level * 2) % bookColors.length];
+    part(shelf, w, h, 0.22, color, x + w / 2, boardY + 0.02 + h / 2, 0);
+    x += w + 0.005;
+    i++;
+  }
+});
+
+
+const chair = makeGroup(-0.5, 0, -2.7);
+chair.rotation.y = 0.2;
+const gold = 0xd4a017;
+[[-0.4, -0.35], [0.4, -0.35], [-0.4, 0.35], [0.4, 0.35]].forEach(([lx, lz]) => {
+  part(chair, 0.08, 0.18, 0.08, 0x5d4037, lx, 0.09, lz);
+});
+part(chair, 1.0, 0.25, 0.9, gold, 0, 0.3, 0);
+part(chair, 0.7, 0.14, 0.75, 0xe0b030, 0, 0.5, 0.05);
+part(chair, 1.0, 0.7, 0.2, gold, 0, 0.75, -0.35);
+part(chair, 1.0, 0.12, 0.24, 0xe0b030, 0, 1.12, -0.35);
+part(chair, 0.14, 0.35, 0.9, gold, -0.43, 0.6, 0);
+part(chair, 0.14, 0.35, 0.9, gold, 0.43, 0.6, 0);
+
+
+const cdPlayer = makeGroup(1.2, 1.2, -3.85);
+part(cdPlayer, 0.44, 0.44, 0.08, 0xcfd8dc, 0, 0, -0.01);
+part(cdPlayer, 0.42, 0.42, 0.1, 0xffffff, 0, 0, 0);
+const cdDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.01, 32), mat(0xdcdcdc));
+cdDisc.rotation.x = Math.PI / 2;
+cdDisc.position.set(0, 0, 0.055);
+cdPlayer.add(cdDisc);
+const cdHub = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.012, 16), mat(0xffffff));
+cdHub.rotation.x = Math.PI / 2;
+cdHub.position.set(0, 0, 0.058);
+cdPlayer.add(cdHub);
+part(cdPlayer, 0.008, 0.3, 0.008, 0xffffff, 0.15, -0.36, 0.02);
+part(cdPlayer, 0.03, 0.03, 0.03, 0xffffff, 0.15, -0.53, 0.02);
+
+
+function makeBaikalTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1280;
+  c.height = 640;
+  const g = c.getContext('2d');
+g.scale(1.25, 1);
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+
+  const sky = g.createLinearGradient(0, 0, 0, 260);
+  sky.addColorStop(0, '#9cc9ee');
+  sky.addColorStop(1, '#f6dcd0');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, 1024, 260);
+
+  g.fillStyle = '#c9d9ea';
+  g.beginPath();
+  g.moveTo(0, 260);
+  for (let x = 0; x <= 1024; x += 32) g.lineTo(x, 175 + rnd() * 55 - Math.sin(x / 160) * 25);
+  g.lineTo(1024, 260);
+  g.closePath();
+  g.fill();
+
+  g.fillStyle = '#8fa9c4';
+  g.beginPath();
+  g.moveTo(0, 260);
+  for (let x = 0; x <= 1024; x += 24) g.lineTo(x, 215 + rnd() * 35);
+  g.lineTo(1024, 260);
+  g.closePath();
+  g.fill();
+
+  const ice = g.createLinearGradient(0, 255, 0, 640);
+  ice.addColorStop(0, '#bfeef0');
+  ice.addColorStop(0.5, '#46b6c6');
+  ice.addColorStop(1, '#0d5f82');
+  g.fillStyle = ice;
+  g.fillRect(0, 255, 1024, 385);
+
+  g.save();
+  g.beginPath();
+  g.rect(0, 258, 1024, 382);
+  g.clip();
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  for (let n = 0; n < 80; n++) {
+    let x = rnd() * 1024;
+    let y = 262 + rnd() * 378;
+    let a = rnd() * Math.PI * 2;
+    const depth = (y - 255) / 385;
+    const segs = 6 + Math.floor(rnd() * 8);
+    g.beginPath();
+    g.moveTo(x, y);
+    for (let s = 0; s < segs; s++) {
+      a += (rnd() - 0.5) * 0.9;
+      const len = (20 + rnd() * 60) * (0.4 + depth);
+      x += Math.cos(a) * len;
+      y += Math.sin(a) * len * 0.45;
+      g.lineTo(x, y);
+    }
+    g.strokeStyle = 'rgba(255,255,255,' + (0.25 + rnd() * 0.45) + ')';
+    g.lineWidth = 0.6 + depth * 2.2 * rnd();
+    g.stroke();
+  }
+  for (let n = 0; n < 120; n++) {
+    const bx = rnd() * 1024;
+    const by = 270 + rnd() * 360;
+    const br = 1 + rnd() * 4 * ((by - 255) / 385);
+    g.beginPath();
+    g.arc(bx, by, br, 0, Math.PI * 2);
+    g.strokeStyle = 'rgba(255,255,255,0.35)';
+    g.lineWidth = 0.8;
+    g.stroke();
+  }
+  g.restore();
+
+  const haze = g.createLinearGradient(0, 235, 0, 300);
+  haze.addColorStop(0, 'rgba(255,255,255,0)');
+  haze.addColorStop(0.5, 'rgba(255,255,255,0.35)');
+  haze.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = haze;
+  g.fillRect(0, 235, 1024, 65);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+
+
+const baikal = new THREE.Mesh(
+  new THREE.PlaneGeometry(4.4, 2.2),
+  new THREE.MeshStandardMaterial({
+    map: makeBaikalTexture(), emissiveMap: null, emissive: 0x000000
+  })
+);
+baikal.material.emissiveMap = baikal.material.map;
+baikal.material.emissive.setHex(0x666666);
+baikal.position.set(2.8, 2.85, -3.89);
+scene.add(baikal);
+
+
+
+
+
+
+
+
+
 
 const lamps = [
   new THREE.PointLight(0xffd9a0, 12, 0, 2),
   new THREE.PointLight(0xffd9a0, 10, 0, 2),
   new THREE.PointLight(0xffd9a0, 10, 0, 2)
 ];
-lamps[0].position.set(2, 2.5, -2.5);
-lamps[1].position.set(-1.5, 2.2, -2.8);
-lamps[2].position.set(3.8, 2, 0.5);
+lamps[0].position.set(3.5, 2.5, 2.2);
+lamps[1].position.set(-3.3, 2.2, -2.8);
+lamps[2].position.set(3.5, 2, -1.5);
 lamps.forEach(l => { l.visible = false; scene.add(l); });
 
 const screenLight = new THREE.PointLight(0x66aaff, 3, 0, 2);
-screenLight.position.set(2, 1.5, -2.6);
+
+screenLight.position.set(3.65, 1.2, 2.0);
 screenLight.visible = false;
 scene.add(screenLight);
 
@@ -177,14 +583,21 @@ const zones = [
   { group: entry, title: "CONNIE · ARRIVE",
     text: "入口、鞋、鎖匙、回到自己。" },
   { group: wardrobe, title: "CONCEPT · GEAR",
-    text: "衣櫃、裝備、收納、你所有實戰經驗的資料庫。" },
+    text: "衣櫃、裝備、收納、所有實戰經驗的資料庫。" },
   { group: bar, title: "CONNECTS · MINI BAR",
     text: "Espresso、兩隻杯、對話、招待、一杯咖啡開始的連結。" },
   { group: desk, title: "CONFIDENCE · COMPUTER DESK",
     text: "創作、計劃、工作、把想法變成作品的控制台。" },
   { group: bed, title: "CONTINUE · LIVE BED",
-    text: "休息、閱讀、恢復、明天繼續。" }
+    
+
+ text: "休息、閱讀、恢復、明天繼續。" },
+  { group: shelf, title: "CONTINUE · READING SHELF",
+    text: "慢慢睇書、整理思緒、讓明天自然再出發。" }
 ];
+
+
+
 zones.forEach((z, i) => { z.group.userData.zone = i; });
 
 function setGlow(group, hex) {
@@ -221,7 +634,10 @@ renderer.domElement.addEventListener('pointerup', (e) => {
     while (o && o.userData.zone === undefined) o = o.parent;
     if (o) {
       selected = zones[o.userData.zone];
-      setGlow(selected.group, 0x444444);
+
+  if (selected.group === wardrobe) wardrobeOpen = !wardrobeOpen;
+     
+ setGlow(selected.group, 0x444444);
       infoTitle.textContent = selected.title;
       infoText.textContent = selected.text;
       return;
@@ -237,7 +653,155 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
-renderer.setAnimationLoop(() => renderer.render(scene, camera));
+const steamCanvas = document.createElement('canvas');
+steamCanvas.width = 64;
+steamCanvas.height = 64;
+const sctx = steamCanvas.getContext('2d');
+const grad = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+grad.addColorStop(0, 'rgba(255,255,255,0.8)');
+grad.addColorStop(1, 'rgba(255,255,255,0)');
+sctx.fillStyle = grad;
+sctx.fillRect(0, 0, 64, 64);
+const steamTexture = new THREE.CanvasTexture(steamCanvas);
+
+const steamPuffs = [];
+[[-2.8, 1.45, -3.4], [-2.4, 1.45, -3.4]].forEach((base) => {
+  for (let i = 0; i < 8; i++) {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: steamTexture, transparent: true, opacity: 0, depthWrite: false
+    }));
+    scene.add(sprite);
+    steamPuffs.push({ sprite, base, offset: i / 8, drift: Math.random() * Math.PI * 2 });
+  }
+});
+
+
+const clock = new THREE.Clock();
+
+const rainGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.22, 6);
+const rainMat = new THREE.MeshBasicMaterial({ color: 0xaee1ff, transparent: true, opacity: 0.6 });
+const rainDrops = [];
+for (let i = 0; i < 40; i++) {
+  const d = new THREE.Mesh(rainGeo, rainMat);
+  d.position.set((Math.random() - 0.5) * 0.7, 0.1 + Math.random() * 2.95, (Math.random() - 0.5) * 0.7);
+  shower.add(d);
+  rainDrops.push({ mesh: d, speed: 2.2 + Math.random() * 1.2 });
+}
+let rainOn = true;
+let prevT = 0;
+const btnStyle = 'position:fixed;right:10px;font-size:16px;padding:10px 16px;border:none;border-radius:8px;background:rgba(0,0,0,0.6);color:#fff;cursor:pointer;';
+const rainBtn = document.createElement('button');
+rainBtn.style.cssText = btnStyle + 'top:60px;';
+rainBtn.textContent = '🚿 雨點：開';
+rainBtn.addEventListener('click', () => {
+  rainOn = !rainOn;
+  rainBtn.textContent = rainOn ? '🚿 雨點：開' : '🚿 雨點：關';
+});
+document.body.appendChild(rainBtn);
+
+const stops = [
+  { pos: [-3.4, 1.9, 0.6], target: [-4.8, 1.6, 2.7], title: 'CONNIE · ARRIVE', text: '入口、鞋、鎖匙、回到自己。' },
+  { pos: [-4.2, 2.0, 0.2], target: [-3.0, 1.5, 2.6], title: 'CONCEPT · GEAR', text: '衣櫃、裝備、收納、所有實戰經驗的資料庫。' },
+  
+{ pos: [-2.4, 2.0, 0.2], target: [-3.3, 1.4, -3.5], title: 'CONNECTS · MINI BAR', text: 'Espresso、兩隻杯、對話、一杯咖啡開始的連結。' },
+  { pos: [-0.5, 1.8, 1.0], target: [-0.5, 1.3, -3.4], title: 'CONTINUE · READING CORNER', text: '金黃扶手椅、書櫃、慢慢睇書。' },
+  { pos: [1.0, 2.2, 2.0], target: [1.2, 2.6, -3.8], title: 'LAKE BAIKAL', text: '冰裂紋貝加爾湖，安靜、遼闊。' },
+  { pos: [0.9, 2.6, 1.6], target: [3.5, 0.7, -1.75], title: 'CONTINUE · LIVE BED', text: '休息、恢復、明天繼續。' },
+  { pos: [1.5, 2.0, 5.0], target: [4.2, 0.9, 2.6], title: 'CONFIDENCE · DESK', text: '白色書枱、深藍筆電、創作同計劃。' },
+  { pos: [6.5, 2.4, 2.0], target: [6.8, 1.2, -2.2], title: 'SHOWER · RESET', text: '洗走一日，重新開始。' },
+  { pos: [8, 8, 11], target: [0, 1, 0], title: '5C ROOM', text: '由入口走到床，再回到自己。' }
+];
+stops.forEach((s) => {
+  s.pos = new THREE.Vector3(...s.pos);
+  s.target = new THREE.Vector3(...s.target);
+});
+
+let tour = null;
+const tourBtn = document.createElement('button');
+tourBtn.style.cssText = btnStyle + 'top:110px;';
+tourBtn.textContent = '🎬 鏡頭導覽';
+document.body.appendChild(tourBtn);
+
+function beginLeg(now) {
+  tour.fromPos = camera.position.clone();
+  tour.fromTarget = controls.target.clone();
+  tour.start = now;
+  
+wardrobeOpen = (tour.i === 1);
+
+infoTitle.textContent = stops[tour.i].title;
+  infoText.textContent = stops[tour.i].text;
+}
+
+function stopTour() {
+  tour = null;
+
+wardrobeOpen = false;
+
+  controls.enabled = true;
+  tourBtn.textContent = '🎬 鏡頭導覽';
+  infoTitle.textContent = '點擊任何一件傢俬';
+  infoText.textContent = '睇下每個位置嘅功能。';
+}
+
+tourBtn.addEventListener('click', () => {
+  if (tour) { stopTour(); return; }
+  tour = { i: 0 };
+  controls.enabled = false;
+  tourBtn.textContent = '⏹ 停止導覽';
+  beginLeg(clock.getElapsedTime());
+});
+
+
+renderer.setAnimationLoop(() => {
+  const t = clock.getElapsedTime();
+  roseSway.rotation.z = Math.sin(t * 1.2) * 0.06;
+  
+
+roseSway.rotation.x = Math.cos(t * 0.9) * 0.03;
+
+steamPuffs.forEach((p) => {
+    const life = (t * 0.25 + p.offset) % 1;
+    p.sprite.position.set(
+      p.base[0] + Math.sin(t * 1.5 + p.drift) * 0.04 * life,
+      p.base[1] + life * 0.45,
+      p.base[2]
+    );
+    const s = 0.08 + life * 0.18;
+    p.sprite.scale.set(s, s, 1);
+    p.sprite.material.opacity = Math.sin(life * Math.PI) * 0.35;
+  });
+
+const dt = t - prevT;
+  prevT = t;
+  rainDrops.forEach((d) => {
+    d.mesh.visible = rainOn;
+    if (!rainOn) return;
+    d.mesh.position.y -= d.speed * dt;
+    if (d.mesh.position.y < 0.1) d.mesh.position.y = 3.05;
+  });
+
+ if (tour) {
+    const stop = stops[tour.i];
+    const k = Math.min((t - tour.start) / 2.5, 1);
+    const e = k * k * (3 - 2 * k);
+    camera.position.lerpVectors(tour.fromPos, stop.pos, e);
+    controls.target.lerpVectors(tour.fromTarget, stop.target, e);
+    controls.update();
+    if (t - tour.start > 5) {
+      tour.i++;
+      if (tour.i >= stops.length) stopTour(); else beginLeg(t);
+    }
+  }
+
+doorA.rotation.y += ((wardrobeOpen ? 1.6 : 0) - doorA.rotation.y) * 0.08;
+  doorB.rotation.y += ((wardrobeOpen ? -1.6 : 0) - doorB.rotation.y) * 0.08;
+
+
+  renderer.render(scene, camera);
+});
+
+
 </script>
 </body>
 </html>
