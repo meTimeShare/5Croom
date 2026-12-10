@@ -95,9 +95,23 @@ box(10, 0.2, 8, 0xd8cbb8, 0, -0.1, 0);
 box(10, 4, 0.2, 0xeeeeee, 0, 2, -4);
 box(0.2, 4, 8, 0xe4e4e4, -5, 2, 0);
 
+const bathStart = scene.children.length;
+
 box(3, 0.2, 4, 0xcfd8dc, 6.5, -0.1, -2);
-box(3, 4, 0.2, 0xeeeeee, 6.5, 2, -4);
-box(0.2, 4, 4, 0xe4e4e4, 8, 2, -2);
+
+
+
+const bathWallE = box(3, 4, 0.2, 0xeeeeee, 6.5, 2, -4);
+const bathGlassMat = new THREE.MeshStandardMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.25, depthWrite: false });
+bathWallE.material = bathGlassMat;
+bathWallE.scale.z = 0.2;
+
+
+const bathWallS = box(0.2, 4, 4, 0xe4e4e4, 8, 2, -2);
+bathWallS.material = bathGlassMat;
+bathWallS.scale.x = 0.2;
+
+
 
 const glassWall = new THREE.Mesh(
   new THREE.BoxGeometry(0.08, 3.6, 4),
@@ -107,7 +121,10 @@ glassWall.position.set(5, 1.8, -2);
 
 scene.add(glassWall);
 
-const shower = makeGroup(7.1, 0, -3.1);
+const shower = makeGroup(7.1, 0, -0.9);
+shower.rotation.y = Math.PI;
+
+
 part(shower, 1.6, 0.08, 1.6, 0x90a4ae, 0, 0.04, 0);
 
 const showerGlassMat = new THREE.MeshStandardMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.25, depthWrite: false });
@@ -142,35 +159,55 @@ toilet.add(seat);
 const water = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.005, 24), mat(0x9ec9e0));
 water.scale.z = 1.3;
 water.position.set(0, 0.516, 0.08);
+
 toilet.add(water);
+scene.remove(toilet);
+
+const vanStart = scene.children.length;
 
 const roundMirror = new THREE.Mesh(
   new THREE.CircleGeometry(0.5, 48),
   new THREE.MeshStandardMaterial({ color: 0xbcd4e6, metalness: 0.1, roughness: 0.05 })
 );
-roundMirror.position.set(5.65, 1.75, -3.89);
+roundMirror.position.set(5.65, 2.2, -3.89);
 scene.add(roundMirror);
 
-
-part(scene, 1.2, 0.8, 0.55, 0x8e8e8e, 5.65, 0.4, -3.625);
+part(scene, 1.2, 1.24, 0.55, 0x8e8e8e, 5.65, 0.62, -3.625);
 [-0.4, 0, 0.4].forEach((dx) => {
-  part(scene, 0.38, 0.72, 0.02, 0x9e9e9e, 5.65 + dx, 0.4, -3.34);
-  part(scene, 0.02, 0.1, 0.02, 0xcfd8dc, 5.65 + dx, 0.62, -3.325);
+  part(scene, 0.38, 1.16, 0.02, 0x9e9e9e, 5.65 + dx, 0.62, -3.34);
+  part(scene, 0.02, 0.1, 0.02, 0xcfd8dc, 5.65 + dx, 1.05, -3.325);
 });
-part(scene, 1.2, 0.04, 0.55, 0xffffff, 5.65, 0.82, -3.625);
+part(scene, 1.2, 0.04, 0.55, 0xffffff, 5.65, 1.26, -3.625);
 
 const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.2, 32), mat(0xffffff));
 basin.scale.z = 0.55;
-basin.position.set(5.65, 0.94, -3.58);
+basin.position.set(5.65, 1.38, -3.58);
 scene.add(basin);
 const basinWater = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.005, 32), mat(0xe3f2fd));
 basinWater.scale.z = 0.55;
-basinWater.position.set(5.65, 1.035, -3.58);
+basinWater.position.set(5.65, 1.475, -3.58);
 scene.add(basinWater);
 
-part(scene, 0.03, 0.28, 0.03, 0xcfd8dc, 5.65, 0.98, -3.86);
-part(scene, 0.03, 0.03, 0.16, 0xcfd8dc, 5.65, 1.12, -3.8);
+part(scene, 0.03, 0.28, 0.03, 0xcfd8dc, 5.65, 1.42, -3.86);
+part(scene, 0.03, 0.03, 0.16, 0xcfd8dc, 5.65, 1.56, -3.8);
 
+
+const vanity = new THREE.Group();
+scene.children.slice(vanStart).forEach((o) => vanity.add(o));
+scene.add(vanity);
+
+vanity.position.set(11.3, 0, -4);
+vanity.rotation.y = Math.PI;
+
+const bathroom = new THREE.Group();
+
+
+
+scene.children.slice(bathStart).forEach((o) => bathroom.add(o));
+scene.add(bathroom);
+bathroom.rotation.y = -Math.PI / 2;
+bathroom.position.set(-1.9, 0.01, -2.32);
+part(bathroom, 3, 4, 0.1, 0xe4e4e4, 6.5, 2, -0.05);
 
 
 
@@ -183,11 +220,13 @@ box(4.9, 0.06, 0.25, 0xeeeeee, -1.9, 1.82, -3.78);
 
 box(4.9, 0.06, 0.08, 0xeeeeee, -1.9, 3.5, -3.85);
 
-const sideWindow = box(0.04, 1.65, 1.4, 0xbfe3ff, -4.88, 2.4, -2.3);
+const swLen = 3.6, swC = -2.0;
+const sideWindow = box(0.04, 1.65, swLen, 0xbfe3ff, -4.88, 2.675, swC);
 sideWindow.material = windowPane.material;
-box(0.08, 0.06, 1.5, 0xeeeeee, -4.86, 1.55, -2.3);
-box(0.08, 0.06, 1.5, 0xeeeeee, -4.86, 3.25, -2.3);
-[-3.0, -2.3, -1.6].forEach((z) => box(0.08, 1.65, 0.06, 0xeeeeee, -4.86, 2.4, z));
+box(0.25, 0.06, swLen + 0.1, 0xeeeeee, -4.78, 1.82, swC);
+box(0.08, 0.06, swLen + 0.1, 0xeeeeee, -4.85, 3.5, swC);
+for (let i = 0; i <= 3; i++) box(0.08, 1.65, 0.06, 0xeeeeee, -4.86, 2.675, -3.8 + i * 1.2);
+
 
 [-4.3, -3.1, -1.9, -0.7, 0.5].forEach((x) => box(0.06, 1.65, 0.08, 0xeeeeee, x, 2.675, -3.85));
 
@@ -237,23 +276,69 @@ for (let i = 0; i < 5; i++) {
 }
 
 
-const entry = makeGroup(-3, 0, 3);
-part(entry, 2, 0.1, 1.4, 0x4caf50, 0, 0.05, 0);
-part(entry, 0.8, 0.4, 0.4, 0x6d4c41, 1.4, 0.2, 0);
+const entry = makeGroup(0, 0, 0);
+const doorSet = new THREE.Group();
+const mirrorSet = new THREE.Group();
+entry.add(doorSet);
+entry.add(mirrorSet);
 
-part(entry, 0.2, 0.05, 0.1, 0xffc107, 0, 0.12, 0);
+const DW = 2.0;
+part(doorSet, 1.2, 0.1, DW, 0x4caf50, -4.0, 0.05, 2.7);
+part(doorSet, 0.1, 0.05, 0.2, 0xffc107, -4.0, 0.12, 2.7);
 
-part(entry, 0.06, 3.9, 1.8, 0xd7ccc8, -1.86, 1.95, -0.3);
+const doorLeaf = new THREE.Group();
+doorLeaf.position.set(-4.86, 0, 2.7 - DW / 2);
+doorSet.add(doorLeaf);
+part(doorLeaf, 0.08, 3.4, DW, 0xffffff, 0, 1.7, DW / 2);
+part(doorLeaf, 0.02, 1.2, DW - 0.4, 0xf2f2f2, 0.045, 2.5, DW / 2);
+part(doorLeaf, 0.02, 1.2, DW - 0.4, 0xf2f2f2, 0.045, 0.95, DW / 2);
+part(doorLeaf, 0.06, 0.5, 0.06, 0xcfd8dc, 0.06, 1.6, DW - 0.15);
 
+part(doorSet, 0.1, 3.5, 0.06, 0xcfd8dc, -4.86, 1.75, 2.7 - DW / 2 - 0.03);
+part(doorSet, 0.1, 3.5, 0.06, 0xcfd8dc, -4.86, 1.75, 2.7 + DW / 2 + 0.03);
+part(doorSet, 0.1, 0.06, DW + 0.12, 0xcfd8dc, -4.86, 3.45, 2.7);
+
+part(mirrorSet, 0.06, 3.9, 1.8, 0xd7ccc8, -4.86, 1.95, 0);
 const mirrorGlass = new THREE.Mesh(
   new THREE.PlaneGeometry(1.56, 3.7),
   new THREE.MeshStandardMaterial({ color: 0xbcd4e6, metalness: 0.1, roughness: 0.05 })
 );
-mirrorGlass.position.set(-1.8, 1.95, -0.3);
+mirrorGlass.position.set(-4.8, 1.95, 0);
 mirrorGlass.rotation.y = Math.PI / 2;
-entry.add(mirrorGlass);
+mirrorSet.add(mirrorGlass);
 
-const wardrobe = makeGroup(-4.4, 0, 0);
+doorSet.position.z = -1.7;
+mirrorSet.position.z = -0.5;
+
+entry.remove(mirrorSet);
+
+let doorOpen = false, doorAngle = 0, doorAnimating = false;
+function animateDoor() {
+  const target = doorOpen ? 1.6 : 0;
+  doorAngle += (target - doorAngle) * 0.12;
+  if (Math.abs(target - doorAngle) < 0.005) { doorAngle = target; doorAnimating = false; }
+  doorLeaf.rotation.y = doorAngle;
+  if (doorAnimating) requestAnimationFrame(animateDoor);
+}
+const doorRay = new THREE.Raycaster();
+const doorPtr = new THREE.Vector2();
+let dDownX = 0, dDownY = 0;
+renderer.domElement.addEventListener('pointerdown', (e) => { dDownX = e.clientX; dDownY = e.clientY; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (Math.abs(e.clientX - dDownX) > 5 || Math.abs(e.clientY - dDownY) > 5) return;
+  doorPtr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  doorRay.setFromCamera(doorPtr, camera);
+  if (doorRay.intersectObject(doorLeaf, true).length) {
+    doorOpen = !doorOpen;
+    if (!doorAnimating) { doorAnimating = true; animateDoor(); }
+  }
+});
+
+
+const wardrobe = makeGroup(-3.4, 0, 3.28);
+wardrobe.rotation.y = Math.PI / 2;
+
+part(wardrobe, 0.02, 3, 3, 0x8e8e8e, -0.61, 1.5, 0);
 const wGrey = 0x8e8e8e;
 part(wardrobe, 0.05, 3, 3, 0xe0e0e0, -0.575, 1.5, 0);
 part(wardrobe, 1.2, 3, 0.05, wGrey, 0, 1.5, -1.475);
@@ -294,10 +379,29 @@ part(doorA, 0.05, 0.4, 0.06, 0xffc107, 0.05, 1.5, 1.2);
 const doorB = new THREE.Group();
 doorB.position.set(0.62, 0, 1.4);
 wardrobe.add(doorB);
+
 part(doorB, 0.05, 2.6, 1.35, 0xfafafa, 0, 1.5, -0.675);
 part(doorB, 0.05, 0.4, 0.06, 0xffc107, 0.05, 1.5, -1.2);
 
+const wardrobeMirrorMat = new THREE.MeshStandardMaterial({ color: 0xcfe3f3, metalness: 0.1, roughness: 0.03 });
+doorA.children[0].material = wardrobeMirrorMat;
+doorB.children[0].material = wardrobeMirrorMat;
+
+
 let wardrobeOpen = false;
+
+const wardrobeGlassMat = new THREE.MeshStandardMaterial({
+  color: 0xbfe3ff, transparent: true, opacity: 0.25, depthWrite: false
+});
+
+
+const wardrobeGlass = new THREE.Mesh(new THREE.BoxGeometry(3.1, 3.6, 0.06), wardrobeGlassMat);
+wardrobeGlass.position.set(-3.45, 1.8, 3.96);
+scene.add(wardrobeGlass);
+box(3.1, 0.06, 0.1, 0xeeeeee, -3.45, 0.03, 3.96);
+box(3.1, 0.06, 0.1, 0xeeeeee, -3.45, 3.6, 3.96);
+
+
 
 const bar = makeGroup(-3.3, 0, -3.5);
 part(bar, 3, 1.2, 0.8, 0x7b1e3a, 0, 0.6, 0);
@@ -669,9 +773,10 @@ rainBtn.addEventListener('click', () => {
 document.body.appendChild(rainBtn);
 
 const stops = [
-  { pos: [-1.2, 1.8, 3.8], target: [-4.6, 1.6, 2.8], title: 'CONNIE · ARRIVE', text: '入口、鞋、鎖匙、回到自己。' },
-  { pos: [-0.8, 2.0, 1.8], target: [-4.4, 1.5, 0], title: 'CONCEPT · GEAR', text: '衣櫃、裝備、收納、所有實戰經驗的資料庫。' },
-  { pos: [-2.4, 2.0, 0.2], target: [-3.3, 1.4, -3.5], title: 'CONNECTS · MINI BAR', text: 'Espresso、兩隻杯、對話、一杯咖啡開始的連結。' },
+  { pos: [-3.4, 1.9, 0.6], target: [-4.8, 1.6, 2.7], title: 'CONNIE · ARRIVE', text: '入口、鞋、鎖匙、回到自己。' },
+  { pos: [-4.2, 2.0, 0.2], target: [-3.0, 1.5, 2.6], title: 'CONCEPT · GEAR', text: '衣櫃、裝備、收納、所有實戰經驗的資料庫。' },
+  
+{ pos: [-2.4, 2.0, 0.2], target: [-3.3, 1.4, -3.5], title: 'CONNECTS · MINI BAR', text: 'Espresso、兩隻杯、對話、一杯咖啡開始的連結。' },
   { pos: [-0.5, 1.8, 1.0], target: [-0.5, 1.3, -3.4], title: 'CONTINUE · READING CORNER', text: '金黃扶手椅、書櫃、慢慢睇書。' },
   { pos: [1.0, 2.2, 2.0], target: [1.2, 2.6, -3.8], title: 'LAKE BAIKAL', text: '冰裂紋貝加爾湖，安靜、遼闊。' },
   { pos: [0.9, 2.6, 1.6], target: [3.5, 0.7, -1.75], title: 'CONTINUE · LIVE BED', text: '休息、恢復、明天繼續。' },
@@ -762,8 +867,8 @@ const dt = t - prevT;
     }
   }
 
-doorA.rotation.y += ((wardrobeOpen ? 1.9 : 0) - doorA.rotation.y) * 0.08;
-  doorB.rotation.y += ((wardrobeOpen ? -1.9 : 0) - doorB.rotation.y) * 0.08;
+doorA.rotation.y += ((wardrobeOpen ? 1.6 : 0) - doorA.rotation.y) * 0.08;
+  doorB.rotation.y += ((wardrobeOpen ? -1.6 : 0) - doorB.rotation.y) * 0.08;
 
 
   renderer.render(scene, camera);
