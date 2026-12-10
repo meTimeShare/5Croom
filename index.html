@@ -43,14 +43,14 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87b5d9);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
-camera.position.set(8, 8, 11);
+camera.position.set(4, 11, 16);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
 document.body.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 1, 0);
+controls.target.set(-4, 1, 0);
 controls.update();
 
 const ambient = new THREE.AmbientLight(0xffffff, 0.8);
@@ -92,8 +92,25 @@ function makeGroup(x, y, z) {
 }
 
 box(10, 0.2, 8, 0xd8cbb8, 0, -0.1, 0);
-box(10, 4, 0.2, 0xeeeeee, 0, 2, -4);
-box(0.2, 4, 8, 0xe4e4e4, -5, 2, 0);
+
+
+function wallB(x0, x1, y0, y1) {
+  return box(x1 - x0, y1 - y0, 0.2, 0xeeeeee, (x0 + x1) / 2, (y0 + y1) / 2, -4);
+}
+wallB(-5, -4.3, 0, 4);
+wallB(-4.3, 0.5, 0, 1.85);
+wallB(-4.3, 0.5, 3.5, 4);
+wallB(0.5, 5, 0, 4);
+
+function wallL(z0, z1, y0, y1) {
+  return box(0.2, y1 - y0, z1 - z0, 0xe4e4e4, -5, (y0 + y1) / 2, (z0 + z1) / 2);
+}
+wallL(-4, -3.8, 0, 4);
+wallL(-3.8, -0.2, 0, 1.85);
+wallL(-3.8, -0.2, 3.5, 4);
+wallL(-0.2, 0, 0, 4);
+wallL(0, 2, 3.4, 4);
+wallL(2, 4, 0, 4);
 
 const bathStart = scene.children.length;
 
@@ -230,6 +247,62 @@ for (let i = 0; i <= 3; i++) box(0.08, 1.65, 0.06, 0xeeeeee, -4.86, 2.675, -3.8 
 
 [-4.3, -3.1, -1.9, -0.7, 0.5].forEach((x) => box(0.06, 1.65, 0.08, 0xeeeeee, x, 2.675, -3.85));
 
+windowPane.material.transparent = true;
+windowPane.material.opacity = 0.35;
+windowPane.material.depthWrite = false;
+windowPane.visible = false;
+sideWindow.visible = false;
+
+const slidePanes = [];
+function addPanes(n, pitch, start, axis, rails) {
+  for (let i = 0; i < n; i++) {
+    const c = start + pitch * (i + 0.5);
+    const geo = axis === 'x'
+      ? new THREE.BoxGeometry(pitch - 0.06, 1.65, 0.03)
+      : new THREE.BoxGeometry(0.03, 1.65, pitch - 0.06);
+    const p = new THREE.Mesh(geo, windowPane.material);
+    if (axis === 'x') p.position.set(c, 2.675, rails[i]);
+    else p.position.set(rails[i], 2.675, c);
+    p.userData = { axis, base: c, dir: i === n - 1 ? -pitch : pitch, open: false };
+    scene.add(p);
+    slidePanes.push(p);
+  }
+}
+addPanes(4, 1.2, -4.3, 'x', [-3.93, -3.98, -4.03, -4.08]);
+addPanes(3, 1.2, -3.8, 'z', [-4.93, -4.98, -5.03]);
+
+let paneAnimating = false;
+function animatePanes() {
+  let moving = false;
+  slidePanes.forEach((p) => {
+    const u = p.userData;
+    const key = u.axis === 'x' ? 'x' : 'z';
+    const target = u.base + (u.open ? u.dir : 0);
+    const cur = p.position[key];
+    const next = cur + (target - cur) * 0.15;
+    if (Math.abs(target - next) < 0.003) p.position[key] = target;
+    else { p.position[key] = next; moving = true; }
+  });
+  if (moving) requestAnimationFrame(animatePanes);
+  else paneAnimating = false;
+}
+
+const paneRay = new THREE.Raycaster();
+const panePtr = new THREE.Vector2();
+let pDownX = 0, pDownY = 0;
+renderer.domElement.addEventListener('pointerdown', (e) => { pDownX = e.clientX; pDownY = e.clientY; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (Math.abs(e.clientX - pDownX) > 5 || Math.abs(e.clientY - pDownY) > 5) return;
+  panePtr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  paneRay.setFromCamera(panePtr, camera);
+  const hit = paneRay.intersectObjects(slidePanes, false)[0];
+  if (hit) {
+    hit.object.userData.open = !hit.object.userData.open;
+    if (!paneAnimating) { paneAnimating = true; animatePanes(); }
+  }
+});
+
+
 const rose = makeGroup(-2.9, 1.85, -3.78);
 const vase = new THREE.Mesh(
   new THREE.CylinderGeometry(0.08, 0.06, 0.25, 20),
@@ -289,10 +362,67 @@ part(doorSet, 0.1, 0.05, 0.2, 0xffc107, -4.0, 0.12, 2.7);
 const doorLeaf = new THREE.Group();
 doorLeaf.position.set(-4.86, 0, 2.7 - DW / 2);
 doorSet.add(doorLeaf);
-part(doorLeaf, 0.08, 3.4, DW, 0xffffff, 0, 1.7, DW / 2);
+const brass = 0xc9a227;
+
+part(doorLeaf, 0.04, 3.4, DW, 0x6d4c41, -0.02, 1.7, DW / 2);
+part(doorLeaf, 0.04, 3.4, DW, 0xffffff, 0.02, 1.7, DW / 2);
+
+part(doorLeaf, 0.02, 1.2, DW - 0.4, 0x5d4037, -0.045, 2.5, DW / 2);
+part(doorLeaf, 0.02, 1.2, DW - 0.4, 0x5d4037, -0.045, 0.95, DW / 2);
 part(doorLeaf, 0.02, 1.2, DW - 0.4, 0xf2f2f2, 0.045, 2.5, DW / 2);
 part(doorLeaf, 0.02, 1.2, DW - 0.4, 0xf2f2f2, 0.045, 0.95, DW / 2);
+
 part(doorLeaf, 0.06, 0.5, 0.06, 0xcfd8dc, 0.06, 1.6, DW - 0.15);
+
+part(doorLeaf, 0.02, 0.32, 0.12, brass, -0.055, 1.55, DW - 0.15);
+part(doorLeaf, 0.07, 0.03, 0.2, brass, -0.1, 1.5, DW - 0.2);
+const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 16), mat(brass));
+knob.rotation.z = Math.PI / 2;
+knob.position.set(-0.08, 1.75, DW - 0.15);
+doorLeaf.add(knob);
+
+part(doorLeaf, 0.01, 0.04, 0.015, 0x212121, -0.067, 1.62, DW - 0.15);
+
+const wreath = new THREE.Group();
+wreath.position.set(-0.12, 2.5, DW / 2);
+wreath.rotation.y = -Math.PI / 2;
+doorLeaf.add(wreath);
+
+wreath.add(new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.07, 12, 40), mat(0x1b5e20)));
+
+const leafCols = [0x2e7d32, 0x1b5e20, 0x388e3c];
+for (let i = 0; i < 28; i++) {
+  const a = (i / 28) * Math.PI * 2;
+  const s = new THREE.Mesh(new THREE.SphereGeometry(0.06 + (i % 2) * 0.02, 10, 8), mat(leafCols[i % 3]));
+  s.position.set(Math.cos(a) * 0.34, Math.sin(a) * 0.34, ((i % 3) - 1) * 0.025);
+  wreath.add(s);
+}
+
+for (let i = 0; i < 10; i++) {
+  const a = (i / 10) * Math.PI * 2 + 0.3;
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), mat(0xc62828));
+  b.position.set(Math.cos(a) * 0.34, Math.sin(a) * 0.34, 0.08);
+  wreath.add(b);
+}
+
+[0.6, 2.2, 3.9].forEach((a) => {
+  const g = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), mat(0xffc107));
+  g.position.set(Math.cos(a) * 0.34, Math.sin(a) * 0.34, 0.09);
+  wreath.add(g);
+});
+
+const bowMat = mat(0xd32f2f);
+[-1, 1].forEach((sx) => {
+  const loop = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), bowMat);
+  loop.scale.set(1.3, 0.8, 0.5);
+  loop.position.set(sx * 0.09, -0.34, 0.1);
+  loop.rotation.z = sx * 0.4;
+  wreath.add(loop);
+  part(wreath, 0.05, 0.2, 0.01, 0xd32f2f, sx * 0.06, -0.5, 0.09).rotation.z = sx * 0.25;
+});
+const knot = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), bowMat);
+knot.position.set(0, -0.34, 0.11);
+wreath.add(knot);
 
 part(doorSet, 0.1, 3.5, 0.06, 0xcfd8dc, -4.86, 1.75, 2.7 - DW / 2 - 0.03);
 part(doorSet, 0.1, 3.5, 0.06, 0xcfd8dc, -4.86, 1.75, 2.7 + DW / 2 + 0.03);
@@ -614,7 +744,76 @@ scene.add(baikal);
 
 
 
+box(10.1, 0.2, 8, 0xb9b2a5, -10.5, -0.1, 0);
 
+const garden = makeGroup(0, 0, 0);
+part(garden, 4.8, 0.04, 7.8, 0x6fae5a, -7.6, 0.02, 0);
+
+part(garden, 5.0, 0.05, 1.2, 0xd9d2c3, -7.5, 0.03, 1.0);
+
+part(garden, 4.8, 0.5, 0.35, 0x2e7d32, -7.6, 0.29, -3.8);
+part(garden, 4.8, 0.5, 0.35, 0x2e7d32, -7.6, 0.29, 3.8);
+
+function tree(x, z, s) {
+  const t = new THREE.Group();
+  t.position.set(x, 0.04, z);
+  t.scale.setScalar(s);
+  garden.add(t);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 1.2, 10), mat(0x6d4c41));
+  trunk.position.y = 0.6;
+  t.add(trunk);
+  [[0, 1.9, 0, 0.9], [0.5, 1.6, 0.2, 0.65], [-0.45, 1.65, -0.2, 0.65]].forEach(([dx, dy, dz, r]) => {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(0x3f8f4a));
+    f.position.set(dx, dy, dz);
+    t.add(f);
+  });
+}
+tree(-7.4, -2.2, 1.3);
+tree(-6.0, 3.2, 1.0);
+tree(-9.3, -3.0, 1.1);
+
+const flowerColors = [0x7b1e3a, 0xffc107, 0xf48fb1, 0xffffff, 0xb39ddb];
+[-0.2, 2.4].forEach((bz) => {
+  part(garden, 2.2, 0.12, 0.6, 0x5d4037, -6.6, 0.06, bz);
+  for (let i = 0; i < 8; i++) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), mat(flowerColors[(i + (bz > 0 ? 2 : 0)) % flowerColors.length]));
+    f.position.set(-7.6 + i * 0.28, 0.2, bz + (i % 2 ? 0.12 : -0.12));
+    garden.add(f);
+  }
+});
+
+const lampPost = makeGroup(-8.4, 0, -0.15);
+part(lampPost, 0.08, 1.6, 0.08, 0x37474f, 0, 0.8, 0);
+const lampBulb = new THREE.Mesh(
+  new THREE.SphereGeometry(0.14, 16, 12),
+  new THREE.MeshStandardMaterial({ color: 0xfff0c0, emissive: 0xffc870 })
+);
+lampBulb.position.y = 1.7;
+lampPost.add(lampBulb);
+
+const parking = makeGroup(0, 0, 0);
+part(parking, 5, 0.04, 7.8, 0x4a4a4f, -12.5, 0.02, 0);
+[-3.9, -1.3, 1.3, 3.9].forEach((z) => part(parking, 4.6, 0.01, 0.08, 0xffffff, -12.5, 0.045, z));
+part(parking, 0.08, 0.01, 7.8, 0xffffff, -14.85, 0.045, 0);
+
+const car = new THREE.Group();
+car.position.set(-12.3, 0.04, -2.6);
+car.rotation.y = Math.PI;
+parking.add(car);
+part(car, 4.2, 0.55, 1.8, 0x1e3a6e, 0, 0.55, 0);
+part(car, 2.2, 0.5, 1.6, 0x1e3a6e, -0.2, 1.05, 0);
+const carGlass = part(car, 2.25, 0.34, 1.62, 0xbfe3ff, -0.2, 1.05, 0);
+carGlass.material = new THREE.MeshStandardMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.6 });
+[[1.3, 0.9], [1.3, -0.9], [-1.3, 0.9], [-1.3, -0.9]].forEach(([wx, wz]) => {
+  const w = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.25, 20), mat(0x212121));
+  w.rotation.x = Math.PI / 2;
+  w.position.set(wx, 0.34, wz);
+  car.add(w);
+});
+[0.6, -0.6].forEach((lz) => {
+  part(car, 0.05, 0.14, 0.3, 0xfff3c0, 2.1, 0.6, lz);
+  part(car, 0.05, 0.14, 0.3, 0xd32f2f, -2.1, 0.6, lz);
+});
 
 
 
@@ -626,6 +825,15 @@ const lamps = [
 lamps[0].position.set(3.5, 2.5, 2.2);
 lamps[1].position.set(-3.3, 2.2, -2.8);
 lamps[2].position.set(3.5, 2, -1.5);
+
+const gardenLight = new THREE.PointLight(0xffd9a0, 8, 0, 2);
+gardenLight.position.set(-8.4, 2.0, -0.15);
+const parkingLight = new THREE.PointLight(0xffd9a0, 6, 0, 2);
+parkingLight.position.set(-12.5, 3, 0);
+lamps.push(gardenLight, parkingLight);
+
+
+
 lamps.forEach(l => { l.visible = false; scene.add(l); });
 
 const screenLight = new THREE.PointLight(0x66aaff, 3, 0, 2);
@@ -666,7 +874,12 @@ const zones = [
 
  text: "休息、閱讀、恢復、明天繼續。" },
   { group: shelf, title: "CONTINUE · READING SHELF",
-    text: "慢慢睇書、整理思緒、讓明天自然再出發。" }
+
+    text: "慢慢睇書、整理思緒、讓明天自然再出發。" },
+ { group: garden, title: "CALM · GARDEN",
+    text: "入屋之前先慢落嚟，花、樹同一段回家嘅路。" },
+  { group: parking, title: "COMMUTE · PARKING",
+    text: "一日嘅尾聲，車泊好，人就到家。" }
 ];
 
 
