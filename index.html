@@ -15,6 +15,10 @@
   #toggle { position: fixed; top: 10px; right: 10px; font-size: 16px; padding: 10px 16px;
             border: none; border-radius: 8px; background: rgba(0,0,0,0.6); color: #fff; cursor: pointer; }
 </style>
+
+<script>window.onerror = (m, s, l) =>
+alert(m + ' | line ' + l);</script>
+
 <script type="importmap">
 { "imports": {
   "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
@@ -34,7 +38,10 @@
 <div id="info">
   <h3>點擊任何一件傢俬</h3>
   <p>睇下每個位置嘅功能。</p>
+<div class="pw">Powered by meTimeShare</div>
 </div>
+
+
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -791,29 +798,138 @@ const lampBulb = new THREE.Mesh(
 lampBulb.position.y = 1.7;
 lampPost.add(lampBulb);
 
+const gdLamp = new THREE.PointLight(0xffc870, 20, 9, 2);
+gdLamp.position.set(0, 1.7, 0);
+lampPost.add(gdLamp);
+function setGdLamp(on) {
+  gdLamp.visible = on;
+  lampBulb.material.emissive.setHex(on ? 0xffc870 : 0x000000);
+}
+setGdLamp(false);
+
+const windowLight = new THREE.PointLight(0xfff3d0, 25, 8, 2);
+windowLight.position.set(-1.9, 2.6, -3.0);
+windowLight.visible = false;
+scene.add(windowLight);
+function setWindowLight(on) {
+  windowLight.visible = on;
+  windowPane.material.emissive.setHex(on ? 0xffd98a : 0x335577);
+  windowPane.material.emissiveIntensity = on ? 0.9 : 1;
+}
+
+function addToggle(label, top, fn) {
+  const b = document.createElement('button');
+  let on = false;
+  b.textContent = label + ' 關';
+  
+b.style.cssText = `position:fixed;right:10px;bottom:${top}px;padding:10px 16px;font-size:16px;border:none;border-radius:8px;background:rgba(0,0,0,0.6);color:#fff;z-index:10`;
+  b.onclick = () => { on = !on; fn(on); b.textContent = label + (on ? ' 開' : ' 關'); };
+  document.body.appendChild(b);
+}
+addToggle('花園燈', 110, setGdLamp);
+addToggle('窗燈', 60, setWindowLight);
+
+const curtainPanels = [];
+function curtain(ax, ay, az, w, h, axis, dir, closedScale) {
+  const g = new THREE.Group();
+  g.position.set(ax, ay, az);
+  scene.add(g);
+  const n = 6;
+  for (let i = 0; i < n; i++) {
+    const off = dir * (i + 0.5) * (w / n);
+    const fold = i % 2 ? 0.035 : -0.035;
+    const col = i % 2 ? 0xffffff : 0xf2f2f2;
+    if (axis === 'x') part(g, w / n, h, 0.05, col, off, 0, fold);
+    else part(g, 0.05, h, w / n, col, fold, 0, off);
+  }
+  g.userData = { axis, closedScale, target: 1 };
+  curtainPanels.push(g);
+}
+curtain(-4.35, 2.74, -3.68, 1.0, 1.68, 'x', 1, 2.5);
+curtain(0.5, 2.74, -3.68, 1.0, 1.68, 'x', -1, 2.5);
+curtain(-4.68, 2.74, -3.7, 0.9, 1.68, 'z', 1, 2.0);
+curtain(-4.68, 2.74, 0.0, 0.9, 1.68, 'z', -1, 2.0);
+
+let curtainAnimating = false;
+function animateCurtains() {
+  let moving = false;
+  curtainPanels.forEach((g) => {
+    const k = g.userData.axis === 'x' ? 'x' : 'z';
+    const cur = g.scale[k];
+    const next = cur + (g.userData.target - cur) * 0.12;
+    if (Math.abs(g.userData.target - next) < 0.005) g.scale[k] = g.userData.target;
+    else { g.scale[k] = next; moving = true; }
+  });
+  if (moving) requestAnimationFrame(animateCurtains);
+  else curtainAnimating = false;
+}
+function setCurtains(closed) {
+  curtainPanels.forEach((g) => { g.userData.target = closed ? g.userData.closedScale : 1; });
+  if (!curtainAnimating) { curtainAnimating = true; animateCurtains(); }
+}
+
+const curtainBtn = document.createElement('button');
+
+let curtainClosed = false;
+curtainBtn.textContent = '窗簾：打開';
+curtainBtn.style.cssText = 'position:fixed;right:10px;bottom:160px;padding:10px 16px;font-size:16px;border:none;border-radius:8px;background:rgba(0,0,0,0.6);color:#fff;z-index:10';
+curtainBtn.onclick = () => {
+  curtainClosed = !curtainClosed;
+  setCurtains(curtainClosed);
+  curtainBtn.textContent = curtainClosed ? '窗簾：拉埋' : '窗簾：打開';
+};
+document.body.appendChild(curtainBtn);
+
+const rodMat = mat(0xcfd8dc);
+const rodBack = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 5.3, 10), rodMat);
+
+rodBack.rotation.z = Math.PI / 2;
+rodBack.position.set(-1.95, 3.62, -3.68);
+scene.add(rodBack);
+const rodSide = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 3.9, 10), rodMat);
+
+rodSide.rotation.x = Math.PI / 2;
+rodSide.position.set(-4.68, 3.62, -1.85);
+scene.add(rodSide);
+
+
+
 const parking = makeGroup(0, 0, 0);
 part(parking, 5, 0.04, 7.8, 0x4a4a4f, -12.5, 0.02, 0);
 [-3.9, -1.3, 1.3, 3.9].forEach((z) => part(parking, 4.6, 0.01, 0.08, 0xffffff, -12.5, 0.045, z));
 part(parking, 0.08, 0.01, 7.8, 0xffffff, -14.85, 0.045, 0);
 
 const car = new THREE.Group();
-car.position.set(-12.3, 0.04, -2.6);
+car.position.set(-12.5, 0.04, -2.6);
 car.rotation.y = Math.PI;
 parking.add(car);
-part(car, 4.2, 0.55, 1.8, 0x1e3a6e, 0, 0.55, 0);
-part(car, 2.2, 0.5, 1.6, 0x1e3a6e, -0.2, 1.05, 0);
-const carGlass = part(car, 2.25, 0.34, 1.62, 0xbfe3ff, -0.2, 1.05, 0);
+
+const champagne = 0xe3c98f;
+part(car, 4.3, 0.7, 1.85, champagne, 0, 1.2, 0);
+part(car, 4.36, 0.2, 1.91, 0xffffff, 0, 0.9, 0);
+part(car, 0.12, 0.3, 1.5, 0xffffff, 2.2, 1.2, 0);
+part(car, 0.12, 0.3, 1.5, 0xffffff, -2.2, 1.2, 0);
+
+const carGlass = part(car, 2.3, 0.5, 1.68, 0xbfe3ff, -0.2, 1.8, 0);
 carGlass.material = new THREE.MeshStandardMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.6 });
-[[1.3, 0.9], [1.3, -0.9], [-1.3, 0.9], [-1.3, -0.9]].forEach(([wx, wz]) => {
-  const w = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.25, 20), mat(0x212121));
-  w.rotation.x = Math.PI / 2;
-  w.position.set(wx, 0.34, wz);
-  car.add(w);
+part(car, 2.5, 0.12, 1.8, 0xffffff, -0.2, 2.11, 0);
+
+[-0.55, 0.55].forEach((rz) => part(car, 2.2, 0.05, 0.06, 0xcfd8dc, -0.2, 2.2, rz));
+[-0.8, 0.2].forEach((rx) => part(car, 0.06, 0.06, 1.7, 0xcfd8dc, rx, 2.23, 0));
+
+[[1.4, 0.98], [1.4, -0.98], [-1.4, 0.98], [-1.4, -0.98]].forEach(([wx, wz]) => {
+  const w = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.36, 28), mat(0x212121));
+  const r = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.38, 20), mat(0xcfd8dc));
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.4, 12), mat(0x90a4ae));
+  [w, r, h].forEach((m) => { m.rotation.x = Math.PI / 2; m.position.set(wx, 0.62, wz); car.add(m); });
+  part(car, 1.35, 0.1, 0.34, 0x37474f, wx, 1.27, wz > 0 ? 1.0 : -1.0);
 });
-[0.6, -0.6].forEach((lz) => {
-  part(car, 0.05, 0.14, 0.3, 0xfff3c0, 2.1, 0.6, lz);
-  part(car, 0.05, 0.14, 0.3, 0xd32f2f, -2.1, 0.6, lz);
+
+[0.65, -0.65].forEach((lz) => {
+  part(car, 0.06, 0.18, 0.4, 0xfff3c0, 2.23, 1.3, lz);
+  part(car, 0.06, 0.16, 0.35, 0xd32f2f, -2.23, 1.35, lz);
 });
+
 
 
 
