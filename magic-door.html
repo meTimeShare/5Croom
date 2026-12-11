@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>mymy Caffe｜魔法門</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff4e4;font-family:system-ui,-apple-system,'Microsoft JhengHei',sans-serif;background:radial-gradient(800px 500px at 50% 20%,#6b3a2a66,transparent 70%),linear-gradient(180deg,#2f1a12,#1a0d09);transition:background .6s}
+main{max-width:560px;margin:auto;padding:28px 20px 50px;text-align:center}
+.brand{font-size:15px;letter-spacing:3px;color:#ffd98a}
+h1{font-size:32px;margin:12px 0}
+p{line-height:1.9;color:#f1d9c0}
+.stage{position:relative;width:240px;height:340px;margin:26px auto 10px;perspective:900px}
+.frame{position:absolute;inset:0;border-radius:120px 120px 10px 10px;background:#3b2218;border:8px solid #8a5a3a;box-shadow:0 0 40px var(--glow,#ffd98a55),inset 0 0 30px #000a;overflow:hidden}
+.light{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,var(--glow,#ffd98a),transparent 70%);opacity:0;transition:opacity .8s}
+.opened .light{opacity:.95}
+.door{position:absolute;inset:0;border-radius:112px 112px 4px 4px;background:linear-gradient(90deg,#9b6a45,#b7814f 50%,#9b6a45);border:2px solid #6f4529;transform-origin:left center;transition:transform 1.2s cubic-bezier(.3,.7,.3,1);display:flex;align-items:center;justify-content:center}
+.door:before{content:'';position:absolute;inset:26px 30px 40px;border:3px solid #7a4d2e;border-radius:80px 80px 6px 6px;opacity:.7}
+.opened .door{transform:rotateY(-105deg)}
+.knob{position:absolute;right:22px;top:52%;width:16px;height:16px;border-radius:50%;background:#ffd98a;box-shadow:0 0 6px #0008}
+.dial{position:absolute;top:34px;left:50%;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:#f3e3c8;border:3px solid #6f4529;display:flex;align-items:center;justify-content:center}
+.dial i{display:block;width:6px;height:20px;background:var(--pick,#222);border-radius:3px;transform:translateY(-8px) rotate(var(--rot,0deg));transform-origin:50% 100%;transition:transform .5s,background .3s}
+.picks{display:flex;justify-content:center;gap:16px;margin:22px 0 6px}
+.pick{width:54px;height:54px;border-radius:50%;border:3px solid #fff8ee;cursor:pointer;background:var(--c);box-shadow:0 4px 10px #0006;padding:0;transition:transform .2s}
+.pick[aria-pressed=true]{transform:scale(1.18);outline:3px solid #ffe58d;outline-offset:3px}
+.pick:focus-visible,button.go:focus-visible{outline:3px solid #ffe58d;outline-offset:4px}
+.names{display:flex;justify-content:center;gap:16px;font-size:12px;color:#e8c9a8}
+.names span{width:54px}
+button.go{margin-top:20px;background:#ffc573;color:#2f1a12;border:0;border-radius:10px;font:inherit;font-weight:700;padding:13px 28px;cursor:pointer}
+button.go:disabled{opacity:.45;cursor:default}
+#status{min-height:30px;margin-top:14px;font-size:14px}
+#scene{background:#fffaf2;color:#3a1d14;text-align:left;padding:26px;border-radius:16px;margin-top:24px;border-top:8px solid var(--c,#d23b3b);animation:fade .9s ease both}
+#scene[hidden]{display:none}
+#scene h2{margin:0 0 14px;font-size:18px;color:#3a1d14}
+#scene p{margin:0 0 10px;font-size:19px;line-height:1.9;color:#3a1d14;font-weight:600}
+#scene .again{margin-top:16px;background:#3a1d14;color:#fff4e4}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+footer{margin-top:30px;font-size:12px;color:#e8c9a8}
+@media(prefers-reduced-motion:reduce){.door{transition:none}#scene{animation:none}}
+#mts-music{position:fixed;bottom:14px;right:14px;z-index:1000;padding:9px 13px;border:1px solid #ffd98a88;border-radius:18px;background:#2a0d10ed;color:#ffe9d0;font:12px system-ui;cursor:pointer}
+
+.item{display:none;position:absolute;inset:0}
+
+.cafe .item{display:none}
+.cafe .item-coffee{display:block}
+.stage[data-item=rice] .cafe .item-coffee,
+.stage[data-item=tea] .cafe .item-coffee,
+.stage[data-item=soy] .cafe .item-coffee{display:none}
+.stage[data-item=rice] .cafe .item-rice,
+.stage[data-item=tea] .cafe .item-tea,
+.stage[data-item=soy] .cafe .item-soy{display:block}
+.stage[data-item=tea] .steam{display:none}
+
+
+
+.plate{position:absolute;left:50%;bottom:60px;width:130px;height:22px;margin-left:-65px;background:#f3e3c8;border-radius:50%;box-shadow:0 4px 0 #cdb894}
+.rice{position:absolute;left:50%;bottom:74px;width:84px;height:48px;margin-left:-42px;background:#f6eedb;border-radius:50% 50% 20% 20%/90% 90% 20% 20%;opacity:0}
+.egg{position:absolute;left:50%;bottom:104px;width:36px;height:22px;margin-left:-4px;background:#fff;border-radius:50%;opacity:0}
+.egg:after{content:'';position:absolute;left:11px;top:4px;width:13px;height:13px;border-radius:50%;background:#ffb81c}
+
+.opened .rice{animation:pop .8s 1.6s both}
+.opened .egg{animation:pop .6s 2.3s both}
+@keyframes pop{from{transform:translateY(-30px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+.glass{position:absolute;left:50%;bottom:62px;width:44px;height:86px;margin-left:-22px;border:3px solid #ffffffaa;border-radius:4px 4px 10px 10px;background:#ffffff22;overflow:hidden}
+.tea{position:absolute;left:0;right:0;bottom:0;height:0;background:#c8782a}
+
+.opened .tea{animation:filltea 3s 1.6s ease-out forwards}
+@keyframes filltea{to{height:66px}}
+.ice{position:absolute;width:14px;height:14px;background:#ffffffaa;border-radius:3px;opacity:0}
+.ice:nth-child(2){left:6px;bottom:44px}
+.ice:nth-child(3){left:22px;bottom:30px}
+
+.opened .ice{animation:bob 2.4s 3.6s ease-in-out infinite alternate}
+@keyframes bob{0%{opacity:.8;transform:translateY(0)}100%{opacity:.8;transform:translateY(-4px)}}
+.lemon{position:absolute;left:50%;bottom:140px;width:26px;height:26px;margin-left:6px;border-radius:50%;background:#ffe45c;border:3px solid #f2b800;opacity:0}
+
+.opened .lemon{animation:pop .6s 4.4s both}
+.straw{position:absolute;left:50%;bottom:70px;width:5px;height:96px;margin-left:-6px;background:#ff6b6b;border-radius:3px;transform:rotate(-10deg);opacity:0}
+
+.opened .straw{animation:pop .5s 4.8s both}
+
+.bowl{position:absolute;left:50%;bottom:62px;width:90px;height:44px;margin-left:-45px;background:#fff4e4;border-radius:0 0 45px 45px;overflow:hidden}
+.soy{position:absolute;left:0;right:0;bottom:0;height:0;background:#f3e6c6}
+
+.opened .soy{animation:fillsoy 3s 1.6s ease-out forwards}
+@keyframes fillsoy{to{height:32px}}
+.stick{position:absolute;left:calc(50% + 28px);bottom:96px;width:10px;height:70px;background:#d99a3c;border-radius:5px;transform:rotate(14deg);opacity:0}
+
+.opened .stick{animation:pop .6s 4.6s both}
+
+@media(prefers-reduced-motion:reduce){.opened .rice,.opened .egg,.opened .lemon,.opened .straw,.opened .stick{animation:none;opacity:1}.opened .tea{animation:none;height:66px}.opened .soy{animation:none;height:32px}.opened .ice{animation:none;opacity:.8}}
+
+.cupwrap{position:absolute;left:50%;bottom:62px;width:50px;height:42px;margin-left:-25px}
+.cup{position:absolute;inset:0;background:#fff4e4;border-radius:0 0 22px 22px;overflow:hidden}
+.cup-handle{position:absolute;right:-13px;top:8px;width:16px;height:20px;border:5px solid #fff4e4;border-left:0;border-radius:0 12px 12px 0}
+.coffee{position:absolute;left:0;right:0;bottom:0;height:0;background:#4a2412}
+.opened .coffee{animation:fill 3.6s 1.8s ease-out forwards}
+@keyframes fill{to{height:32px}}
+.kettle{position:absolute;left:calc(50% - 6px);top:74px;width:64px;height:44px;background:#d9d2c5;border-radius:10px 10px 18px 18px;transform-origin:left bottom}
+.opened .kettle{animation:tilt 4.6s 1.4s ease-in-out forwards}
+@keyframes tilt{0%{transform:rotate(0)}15%,80%{transform:rotate(-18deg)}100%{transform:rotate(0)}}
+.kettle:before{content:'';position:absolute;left:-14px;top:4px;width:18px;height:10px;background:#d9d2c5;border-radius:6px 0 0 6px;transform:rotate(25deg)}
+.kettle:after{content:'';position:absolute;right:-12px;top:6px;width:14px;height:24px;border:5px solid #b9b1a3;border-left:0;border-radius:0 12px 12px 0}
+.stream{position:absolute;left:50%;top:118px;width:4px;height:0;margin-left:-2px;background:#4a2412;border-radius:2px;opacity:0}
+.opened .stream{animation:pour 3.6s 1.8s ease-in-out forwards}
+@keyframes pour{0%{height:0;opacity:1}12%{height:100px;opacity:1}85%{height:100px;opacity:1}100%{height:100px;opacity:0}}
+
+
+
+@media(prefers-reduced-motion:reduce){.opened .coffee{animation:none;height:32px}.opened .kettle,.opened .stream{animation:none}}
+
+
+
+
+.bun{position:absolute;left:50%;bottom:72px;width:96px;height:54px;margin-left:-48px;border-radius:48px 48px 14px 14px/40px 40px 14px 14px;background:
+repeating-linear-gradient(45deg,transparent 0 9px,rgba(255,255,255,.28) 9px 11px),
+repeating-linear-gradient(-45deg,transparent 0 9px,rgba(255,255,255,.28) 9px 11px),
+linear-gradient(#f0b94a,#d98f2a);opacity:0}
+.opened .bun{animation:pop .8s 1.6s both}
+
+.spam{position:absolute;left:calc(50% + 16px);bottom:72px;width:46px;height:20px;border:3px solid #c9703f;border-radius:12px 14px 12px 10px/10px 10px 12px 12px;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(180,80,70,.28) 6px 8px),#eb9a92;box-shadow:inset 0 -4px 0 #d9807a,0 2px 0 rgba(0,0,0,.15);opacity:0}
+.opened .spam{animation:pop .6s 3s both}
+
+.butter{position:absolute;left:50%;bottom:122px;width:46px;height:20px;margin-left:-23px;background:#ffe27a;border-radius:4px;box-shadow:0 3px 0 #e8c24f;opacity:0}
+.opened .butter{animation:pop .6s 3s both,melt 4s 4s ease-in forwards}
+@keyframes melt{to{width:58px;height:9px;margin-left:-29px;border-radius:50% 50% 40% 40%/80% 80% 20% 20%;background:#ffd23f;box-shadow:0 2px 0 #e0b02e}}
+.butter:before,.butter:after{content:'';position:absolute;top:55%;width:6px;height:0;background:#ffd23f;border-radius:0 0 4px 4px}
+.butter:before{left:8px}
+.butter:after{right:8px}
+.opened .butter:before{animation:drip 3s 4.8s ease-in forwards}
+.opened .butter:after{animation:drip 3.4s 5.6s ease-in forwards}
+@keyframes drip{to{height:30px}}
+@media(prefers-reduced-motion:reduce){.opened .butter{animation:none;opacity:1;width:58px;height:9px;margin-left:-29px}.opened .butter:before,.opened .butter:after{animation:none;height:24px}}
+
+.egg2{margin-center:-62px;bottom:74px}
+.opened .egg2{animation:pop .6s 2.8s both}
+
+.item-rice .plate{background:#bfe0f5;box-shadow:0 4px 0 #8fbfdf,inset 0 0 0 4px #d6ecfa}
+
+.steam{position:absolute;bottom:112px;width:6px;height:26px;border-radius:6px;background:rgba(255,244,228,.55);filter:blur(3px);opacity:0}
+.s1{left:calc(50% - 14px)}
+.s2{left:calc(50% - 2px)}
+.s3{left:calc(50% + 10px)}
+.opened .steam{animation:rise 2.6s 3.4s ease-out infinite}
+.opened .s2{animation-delay:4s}
+.opened .s3{animation-delay:4.6s}
+@keyframes rise{0%{transform:translateY(0) scaleX(1);opacity:0}30%{opacity:.6}100%{transform:translateY(-34px) scaleX(1.8);opacity:0}}
+
+.rose{position:absolute;left:12px;bottom:62px;width:28px;height:110px;opacity:0}
+.opened .rose{animation:roseIn 1s 1s both}
+@keyframes roseIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.vase{position:absolute;left:3px;bottom:0;width:22px;height:30px;background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.55);border-radius:4px 4px 9px 9px}
+.stalk{position:absolute;left:0;right:0;bottom:22px;height:84px;transform-origin:50% 100%}
+.opened .stalk{animation:sway 5s 2s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.stem{position:absolute;left:50%;bottom:0;width:3px;height:62px;margin-left:-1.5px;background:#3f7a3f;border-radius:2px}
+.leaf{position:absolute;left:calc(50% + 1px);bottom:26px;width:14px;height:8px;background:#4d9150;border-radius:0 10px 0 10px;transform:rotate(-20deg)}
+.bloom{position:absolute;left:50%;bottom:54px;width:26px;height:26px;margin-left:-13px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 42%,#4a0b1c 0 16%,#6e1229 17% 40%,#841a38 41% 100%);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 1px 0 rgba(255,255,255,.15)}
+.bloom:before{content:'';position:absolute;left:4px;top:3px;width:18px;height:10px;border:2px solid rgba(255,255,255,.18);border-radius:50%;border-bottom-color:transparent;border-right-color:transparent}
+@media(prefers-reduced-motion:reduce){.opened .rose{animation:none;opacity:1}.opened .stalk{animation:none}}
+
+</style></head><body>
+
+<main>
+<div class="brand">mymy Caffe</div>
+<h1>魔法門</h1>
+<p>做大人好辛苦 | 暫時放低一陣<br></p>
+<div class="stage" id="stage">
+
+<div class="frame"><div class="light"></div>
+<div class="cafe">
+<div class="item item-coffee">
+<div class="kettle"></div><div class="stream"></div>
+<div class="cupwrap"><div class="cup"><div class="coffee"></div></div><div class="cup-handle"></div></div>
+</div>
+
+<div class="item item-rice"><div class="plate"></div><div class="rice"></div><div class="egg"></div><div class="egg egg2"></div><div class="spam"></div></div>
+
+
+<div class="item item-tea"><div class="glass"><div class="tea"></div><i class="ice"></i><i class="ice"></i></div><div class="straw"></div><div class="lemon"></div></div>
+
+<div class="item item-soy"><div class="plate"></div><div class="bun"></div><div class="butter"></div></div>
+
+<div class="steam s1"></div><div class="steam s2"></div><div class="steam s3"></div>
+
+
+
+<div class="counter"></div>
+
+<div class="rose"><div class="vase"></div><div class="stalk"><i class="stem"></i><i class="leaf"></i><i class="bloom"></i></div></div>
+</div>
+</div>
+
+<div class="door"><div class="dial"><i id="needle"></i></div><span class="knob"></span></div></div>
+<div class="picks" id="picks"></div>
+
+<div class="names"><span>黑</span><span>紅</span><span>綠</span><span>藍</span></div>
+<button class="go" id="go" disabled>開門</button>
+<p id="status" role="status" aria-live="polite">揀一個顏色 | 轉動門上嘅轉盤</p>
+<section id="scene" hidden aria-labelledby="sceneTitle"><h2 id="sceneTitle"></h2><div id="lines"></div><button class="go again" id="again">再揀一個顏色</button></section>
+<div class="pw">Powered by meTimeShare</div>
+<footer>#mymy Caffe｜#真_人機協作 · 完美版</footer>
+</main>
+<button id="mts-music" type="button" aria-pressed="false">開啟風雨聲</button>
+<script>
+
+
+const scenes=[
+{k:'黑',c:'#1c1c22',glow:'#9a9ab855',t:'《 戰爭的痛恨 》',l:['願每個人都能被溫柔對待','願世界少一點仇恨','多一點理解']},
+{k:'紅',c:'#d62f3a',glow:'#ff7a6a66',t:'《 命運的枷鎖 》',l:['願你有勇氣走出困住你的地方','也相信總有一扇門','為你而開']},
+{k:'綠',c:'#90ee90',glow:'#ffd96688',t:'《 生命的理解 》',l:['願你學會聆聽生命','也學會原諒自己','慢慢長成自己喜歡的樣子']},
+{k:'藍',c:'#3b6fb5',glow:'#7fb2e066',t:'《 愛與成長 》',l:['願你在愛裡學會溫柔','也在成長裡學會堅強','成為更完整的自己']}];
+const picks=document.getElementById('picks'),go=document.getElementById('go'),stage=document.getElementById('stage'),needle=document.getElementById('needle'),st=document.getElementById('status'),sc=document.getElementById('scene');
+let sel=-1;
+scenes.forEach((s,i)=>{const b=document.createElement('button');b.className='pick';b.style.setProperty('--c',s.c);b.setAttribute('aria-label',s.k+'色');b.setAttribute('aria-pressed','false');
+b.onclick=()=>{if(stage.classList.contains('opened'))return;sel=i;[...picks.children].forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));
+needle.style.setProperty('--rot',(i*90)+'deg');needle.style.setProperty('--pick',s.c);stage.style.setProperty('--glow',s.glow);go.disabled=false;st.textContent='轉盤指向「'+s.k+'色」可以開門喇'};picks.append(b)});
+go.onclick=()=>{if(sel<0)return;const s=scenes[sel];stage.classList.add('opened');go.disabled=true;st.textContent='門開咗……';
+setTimeout(()=>{document.getElementById('sceneTitle').textContent=s.t;const L=document.getElementById('lines');L.replaceChildren();s.l.forEach(x=>{const p=document.createElement('p');p.textContent=x;L.append(p)});
+sc.style.setProperty('--c',s.c);sc.hidden=false;sc.setAttribute('tabindex','-1');sc.focus({preventScroll:true});sc.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});st.textContent=''},1100)};
+document.getElementById('again').onclick=()=>{stage.classList.remove('opened');sc.hidden=true;sel=-1;go.disabled=true;[...picks.children].forEach(x=>x.setAttribute('aria-pressed','false'));st.textContent='揀一個顏色';window.scrollTo({top:0,behavior:'smooth'})};
+
+const items=['coffee','rice','tea','soy'];
+const _go2=go.onclick;
+go.onclick=function()
+{if(sel>=0)stage.dataset.item=items[sel];return _go2.apply(this,arguments)};
+
+
+</script>
+<script>
+const rain=(()=>{let ctx=null,nodes=[],on=false;
+function noise(){const len=ctx.sampleRate*2,b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const s=ctx.createBufferSource();s.buffer=b;s.loop=true;return s}
+function start(){const s1=noise(),lp=ctx.createBiquadFilter(),g1=ctx.createGain();lp.type='lowpass';lp.frequency.value=420;g1.gain.value=.16;s1.connect(lp);lp.connect(g1);g1.connect(ctx.destination);s1.start();
+const s2=noise(),bp=ctx.createBiquadFilter(),g2=ctx.createGain(),lfo=ctx.createOscillator(),lg=ctx.createGain();bp.type='bandpass';bp.frequency.value=3200;bp.Q.value=.7;g2.gain.value=.05;lfo.frequency.value=.13;lg.gain.value=.02;lfo.connect(lg);lg.connect(g2.gain);s2.connect(bp);bp.connect(g2);g2.connect(ctx.destination);s2.start();lfo.start();
+nodes=[s1,s2,lfo]}
+function stop(){nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[]}
+return{toggle:async()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)throw new Error('no audio');if(!ctx)ctx=new A();if(ctx.state==='suspended')await ctx.resume();on=!on;if(on)start();else stop();this._ctx=ctx;return on}}})();
+function doorSound(){if(!rain||!rain._ctx)return;const ctx=rain._ctx;if(ctx.state!=='running')return;const t=ctx.currentTime;
+const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(55,t+.9);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+1);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+1.05);
+const n=(()=>{const len=ctx.sampleRate*1.2,b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);const s=ctx.createBufferSource();s.buffer=b;return s})(),bp=ctx.createBiquadFilter(),ng=ctx.createGain();bp.type='bandpass';bp.frequency.setValueAtTime(600,t);bp.frequency.exponentialRampToValueAtTime(1800,t+.7);ng.gain.setValueAtTime(.09,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.9);n.connect(bp);bp.connect(ng);ng.connect(ctx.destination);n.start(t)}
+document.getElementById('mts-music').addEventListener('click',async e=>{const b=e.currentTarget;try{const on=await rain.toggle();b.textContent=on?'關閉風雨聲':'開啟風雨聲';b.setAttribute('aria-pressed',String(on))}catch(x){b.textContent='風雨聲未能開啟，再撳一次'}});
+const goBtn=document.getElementById('go'),_go=goBtn.onclick;goBtn.onclick=function(){doorSound();return _go.apply(this,arguments)};
+</script></body></html>

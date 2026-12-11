@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>mymy Caffe 2026 聖誕版｜夾公仔機</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#fff8ee;font-family:system-ui,-apple-system,'Microsoft JhengHei',sans-serif;min-height:100vh;
+background:radial-gradient(900px 500px at 50% 0,#7a3b2a66,transparent 70%),repeating-linear-gradient(45deg,#ffffff07 0 14px,transparent 14px 28px),repeating-linear-gradient(-45deg,#c0283010 0 14px,transparent 14px 28px),linear-gradient(180deg,#3a1d14,#22110c)}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.flake{position:absolute;top:-20px;color:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+main{position:relative;z-index:1;max-width:650px;margin:auto;padding:26px 16px 40px;text-align:center}
+.brand{font-size:20px;letter-spacing:3px;color:#ffd98a}
+h1{font-size:34px;margin:12px 0;color:#fff}
+p{line-height:1.8;color:#f3dcc4}
+.cab{width:min(360px,100%);margin:20px auto 0;background:linear-gradient(#d23b3b,#a82229);border:5px solid #fff;border-radius:22px 22px 14px 14px;padding:14px 12px 12px;box-shadow:0 12px 0 #12080a,0 0 26px #ffcf8a33}
+.sign{font-weight:700;letter-spacing:2px;color:#fff6e6;margin-bottom:8px;font-size:15px}
+.glass{position:relative;height:320px;border-radius:12px;overflow:hidden;border:4px solid #ffffffcc;background:linear-gradient(#ffeedd33,#ffffff1a),linear-gradient(#5a2e22,#2e1710);box-shadow:inset 0 0 22px #0008}
+.glass:after{content:'';position:absolute;top:10px;left:14px;width:16px;height:90px;background:#ffffff40;border-radius:50%;transform:rotate(20deg);pointer-events:none}
+.rail{position:absolute;top:10px;left:8px;right:8px;height:6px;background:#d9c7ae;border-radius:3px}
+.claw{position:absolute;top:12px;width:34px;z-index:5}
+.rope{width:3px;margin:0 auto;background:#e6e0d6}
+.hand{width:34px;height:26px;border:4px solid #e6e0d6;border-top:0;border-radius:0 0 18px 18px;transition:width .2s,margin .2s}
+.claw.hold .hand{width:22px;margin-left:6px}
+.chute{position:absolute;left:0;bottom:0;width:70px;height:56px;background:#1a0a0d;border-top:3px solid #ffd98a;border-right:3px solid #ffd98a;border-radius:0 14px 0 0;color:#ffd98a;font-size:11px;padding-top:6px}
+.it{position:absolute}
+.egg{width:44px;height:44px;border-radius:50%;border:2px solid #ffffffd0;background:linear-gradient(to bottom,var(--c) 0 48%,#f1e6da 49% 100%);box-shadow:2px 4px 5px #0006;text-align:center;line-height:40px;font-size:17px;color:#7fb2e0}
+.egg.white{background:linear-gradient(to bottom,#fff 0 48%,#e8eef5 49% 100%)}
+.santa svg,.pan svg{display:block}
+#trayEgg.pan{background:linear-gradient(to bottom,#f6d9a8 0 48%,#e8c89a 49% 100%);color:#7a1219;font-size:24px;border-color:#fff}
+.ctrl{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.ctrl button{border:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;color:#2f1a12;background:#fff3dc;padding:14px 20px;font-size:18px;touch-action:manipulation;user-select:none;box-shadow:0 4px 0 #b99}
+.ctrl button#drop{background:#ffc573;flex:1;max-width:140px}
+.ctrl button:disabled{opacity:.5}
+button:focus-visible{outline:3px solid #ffe58d;outline-offset:4px}
+.tray{height:70px;margin-top:10px;border-radius:10px;background:#1a0a0d;border:3px solid #ffd98a;position:relative;color:#ffd98a;font-size:12px;display:flex;align-items:flex-start;justify-content:center;padding-top:4px}
+#trayEgg{position:absolute;bottom:6px;left:50%;margin-left:-26px;width:52px;height:52px;cursor:pointer;padding:0;border:2px solid #ffffffd0;border-radius:50%;background:linear-gradient(to bottom,var(--c) 0 48%,#f1e6da 49% 100%);font-size:22px;color:#7fb2e0;box-shadow:0 5px 8px #0007;animation:pop .5s ease both}
+#trayEgg.white{background:linear-gradient(to bottom,#fff 0 48%,#e8eef5 49% 100%)}
+#trayEgg.santa{background:#c9232d;color:#fff;font-size:26px;border-color:#fff}
+#trayEgg[hidden]{display:none}
+@keyframes pop{from{transform:translateY(-30px);opacity:0}}
+.pw{font-size:11px;color:#ffe9d0cc;margin-top:8px}
+#coins{margin-top:16px;font-size:18px;font-weight:700;color:#ffd98a}
+#status{min-height:30px;margin-top:10px}
+
+#card{background:#add8e6;color:#3a1d14;text-align:left;padding:24px;border-radius:16px;margin-top:20px;border-top:8px solid var(--c,#d23b3b)}
+#card[hidden]{display:none}
+#card h2{font-size:16px;color:#7a1219;margin:0 0 12px}
+#question{font-size:21px;line-height:1.8;margin:0;color:#3a1d14;font-weight:600}
+.note{font-size:14px;color:#3a1d14!important;margin:12px 0 0}
+footer{margin-top:26px;font-size:12px;color:#e8c9a8}
+@media(prefers-reduced-motion:reduce){.flake{animation:none}#trayEgg{animation:none}}
+#mts-sound{position:fixed;bottom:14px;right:14px;z-index:1000;padding:9px 13px;border:1px solid #ffd98a88;border-radius:18px;background:#2a0d10ed;color:#ffe9d0;font:12px system-ui;cursor:pointer}
+</style></head><body>
+<div id="snow" aria-hidden="true"></div>
+<main>
+<div class="brand">mymy Caffe · 陪你過聖誕</div>
+<h1>🎄 聖誕限定夾公仔機 ☕</h1>
+<p>彩蛋有問題，白色雪花蛋有祝福，<br>夾到 Panettone · Santa 會有小驚喜。</p>
+<div class="cab">
+<div class="sign">Merry Christmas🎁❄️</div>
+<div class="glass" id="glass"><div class="rail"></div><div class="claw" id="claw"><div class="rope" id="rope"></div><div class="hand"></div></div><div class="chute">☕</div></div>
+<div class="ctrl"><button id="left" aria-label="向左移動">◀</button><button id="drop">mymyCaffe<br>2026 ☕</button><button id="right" aria-label="向右移動">▶</button></div>
+<div class="tray">☕<button id="trayEgg" hidden aria-label="撳開，睇睇夾到乜"></button></div>
+<div class="pw">Powered by meTimeShare</div>
+</div>
+<div id="coins">金幣：5</div>
+<p id="status" role="status" aria-live="polite">遊戲規則：你有5個金幣，每「夾」一次用1個。</p>
+<section id="card" hidden aria-labelledby="cardTitle"><h2 id="cardTitle"></h2><p id="question"></p><p class="note" id="note"></p></section>
+<footer>#mymyCaffe｜#真_人機協作 · 成功版<br>#keep5Creating
+</footer>
+</main>
+<button id="mts-sound" type="button" aria-pressed="false">開啟聲音</button>
+<script>
+const snd=(()=>{let ctx=null,on=false,acc=0;
+function init(){const A=window.AudioContext||window.webkitAudioContext;if(!A)throw new Error('no audio');if(!ctx)ctx=new A();if(ctx.state==='suspended')ctx.resume()}
+function blip(f=1600,vol=.14,dur=.04,pan=0){if(!on||!ctx||ctx.state!=='running')return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner();
+o.type='square';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);p.pan.value=pan;
+o.connect(g);g.connect(p);p.connect(ctx.destination);o.start(t);o.stop(t+dur+.02);o.onended=()=>{o.disconnect();g.disconnect();p.disconnect()}}
+function tone(f,d,v,type='sine',delay=0,end=null){if(!on||!ctx||ctx.state!=='running')return;const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();
+o.type=type;o.frequency.setValueAtTime(f,t);if(end)o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d+.03);o.onended=()=>{o.disconnect();g.disconnect()}}
+return{
+toggle:async()=>{init();on=!on;return on},
+move(px,pan){if(!on)return;acc+=Math.abs(px);if(acc>=10){acc=0;blip(1500+Math.random()*500,.1,.03,pan)}},
+fall(){blip(1100,.12,.04)},
+grab(){blip(900,.18,.05);tone(300,.16,.12,'sine',.03,900);[659.25,830.61,987.77,1318.5].forEach((f,i)=>tone(f,.22,.08,'triangle',.16+i*.07));tone(2093,.3,.04,'sine',.46)},
+thud(){tone(120,.18,.2,'sine',0,45);blip(500,.1,.06)},
+win(){tone(659.25,.35,.09);tone(987.77,.6,.06,'sine',.09);tone(1318.5,.5,.04,'sine',.2)},
+miss(){tone(300,.25,.08,'triangle',0,150)},
+isOn:()=>on}})();
+document.getElementById('mts-sound').addEventListener('click',async e=>{const b=e.currentTarget;try{const on=await snd.toggle();b.textContent=on?'關閉聲音':'開啟聲音';b.setAttribute('aria-pressed',String(on))}catch(x){b.textContent='聲音未能開啟，再撳一次'}});
+const entries=[
+{color:"#d62f3a",text:"你第一次遇上 mymy Caffe 飲咗杯乜嘢？",kind:"question"},
+{color:"#2f7d4f",text:"你有無食過最好味嘅意大利 panettone？",kind:"question"},
+{color:"#e9b44c",text:"你最喜歡邊杯啡？",kind:"question"},
+{color:"#3b6fb5",text:"你有無參加過 coffee party？",kind:"question"},
+{color:"#f08a4b",text:"你喺 mymy Caffe 飲啡識咗邊個 mymy Fans？",kind:"question"},
+{color:"#e87fa3",text:"最後一次喺 mymy Caffe 飲啡，同邊個一齊？",kind:"question"},
+
+{color:"#fff",text:"願你喺忙碌之中，記得留番 meTime 俾自己。",kind:"story"},
+{color:"#fff",text:"願你今個冬天，有人陪，有熱飲，有好好嘅心情。",kind:"story"},
+{color:"#fff",text:"願你被溫柔對待，亦記得溫柔對待自己。",kind:"story"},
+{color:"#fff",text:"願你嘅聖誕，有小小驚喜，亦有大大平安。",kind:"story"},
+{color:"#fff",text:"願你相信，你值得被愛，亦值得被好好對待。",kind:"story"},
+{color:"#fff",text:"願你新一年，行得慢少少，但行得更自在。",kind:"story"},
+{color:"#c9232d",text:"Santa 話：今日辛苦晒，飲啖熱嘅，休息一陣先。",kind:"santa"},{color:"#c9232d",text:"Magnum size 係 4kg party 岩晒。",kind:"panettone"},
+{color:"#2f7d4f",text:"除咗 panettone 仲有 lady kiss 你食過未？",kind:"panettone"},
+{color:"#e9b44c",text:"mymy Caffe 嘅聖誕，由一個 panettone 開始。",kind:"panettone"}];
+const snow=document.getElementById('snow');
+for(let i=0;i<22;i++){const f=document.createElement('span');f.className='flake';f.textContent='❄';f.style.cssText='left:'+Math.random()*100+'%;font-size:'+(10+Math.random()*14)+'px;animation-duration:'+(9+Math.random()*10)+'s;animation-delay:'+(-Math.random()*18)+'s';snow.append(f)}
+const glass=document.getElementById('glass'),claw=document.getElementById('claw'),rope=document.getElementById('rope'),st=document.getElementById('status'),coinsEl=document.getElementById('coins'),card=document.getElementById('card'),tray=document.getElementById('trayEgg'),dropBtn=document.getElementById('drop');
+function PAN(c){const dark=c==='#e9b44c'?'#8a5a12':(c==='#2f7d4f'?'#1d4d33':'#7a1219');
+return '<svg width="56" height="52" viewBox="0 0 56 52"><polygon points="14,6 42,6 52,16 52,36 42,46 14,46 4,36 4,16" fill="'+c+'" stroke="#fff8ee" stroke-width="2"/><polygon points="14,6 42,6 52,16 4,16" fill="#ffffff33"/><rect x="24" y="6" width="8" height="40" fill="#ffd98a"/><rect x="4" y="22" width="48" height="8" fill="#ffd98a"/><circle cx="28" cy="26" r="6" fill="#fff8ee"/><text x="28" y="29" text-anchor="middle" font-size="5" font-weight="700" fill="'+dark+'">mymy</text></svg>'}
+const H=320,CH=70,LMAX=205,SANTA='<svg width="58" height="66" viewBox="0 0 58 66"><circle cx="29" cy="44" r="20" fill="#c9232d"/><circle cx="29" cy="30" r="14" fill="#ffe0c2"/><path d="M12 30c0-16 10-24 17-24s17 8 17 24z" fill="#c9232d" transform="translate(0,-2)"/><circle cx="29" cy="4" r="5" fill="#fff"/><rect x="13" y="22" width="32" height="7" rx="3.5" fill="#fff"/><path d="M16 36c3 14 23 14 26 0z" fill="#fff"/><circle cx="24" cy="31" r="1.8" fill="#3a1d14"/><circle cx="34" cy="31" r="1.8" fill="#3a1d14"/></svg>';
+let W=glass.clientWidth,cx=W/2,L=0,phase='idle',held=null,items=[],coins=5,chosen=null,last=0,dir=0,mv=null;
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function spawn(){items.forEach(o=>o.el.remove());items=[];W=glass.clientWidth;
+shuffle(entries).forEach(e=>{const s=e.kind==='santa',p=e.kind==='panettone',w=s?58:(p?56:44),h=s?66:(p?52:44),el=document.createElement('div');el.className='it '+(s?'santa':p?'pan':'egg'+(e.kind==='story'?' white':''));
+if(s)el.innerHTML=SANTA;else if(p)el.innerHTML=PAN(e.color);else{el.style.setProperty('--c',e.color);if(e.kind==='story')el.textContent='❄'}
+const x=CH+30+Math.random()*(W-CH-60),b=6+Math.floor(Math.random()*3)*20,o={e,el,x,top:H-b-h,w,h};place(o);glass.append(el);items.push(o)})}
+function place(o){o.el.style.left=(o.x-o.w/2)+'px';o.el.style.top=o.top+'px'}
+function render(){claw.style.left=(cx-17)+'px';rope.style.height=L+'px';claw.classList.toggle('hold',!!held);
+if(held&&phase!=='release'){held.x=cx;held.top=12+L+26-10;place(held)}}
+function updCoins(){coinsEl.textContent='金幣：'+coins}
+function frame(ts){const dt=Math.min((ts-last)/1000||0,.05);last=ts;
+if(phase==='drop'){L+=210*dt;if(L>=LMAX){L=LMAX;const c=items.filter(o=>Math.abs(o.x-cx)<=34).sort((a,b)=>a.top-b.top)[0];
+if(c){held=c;items=items.filter(o=>o!==c);c.el.style.zIndex=4;snd.grab()}phase='rise'}}
+else if(phase==='rise'){L-=230*dt;if(L<=0){L=0;if(held)phase='carry';else{phase='idle';st.textContent='夾空咗，再試一次！';dropBtn.disabled=coins<=0&&true}}}
+else if(phase==='carry'){cx-=230*dt;if(cx<=CH/2){cx=CH/2;phase='release'}}
+else if(phase==='release'){held.top+=320*dt;place(held);if(held.top>=H-14-held.h){finish()}}
+render();requestAnimationFrame(frame)}
+function finish(){snd.thud();setTimeout(snd.win,250);chosen=held.e;held.el.remove();held=null;phase='pending';
+tray.className='';tray.style.setProperty('--c',chosen.color);tray.classList.add(chosen.kind==='story'?'white':chosen.kind==='santa'?'santa':chosen.kind==='panettone'?'pan':'q');
+tray.textContent=chosen.kind==='story'?'❄':chosen.kind==='santa'?'🎅':chosen.kind==='panettone'?'🎁':'';tray.hidden=false;tray.focus({preventScroll:true});
+st.textContent='夾到喇！撳一下出口嗰粒，睇下藏住乜。'}
+function drop(){if(phase!=='idle')return;if(coins<=0){st.textContent='金幣用完，要再儲。';return}coins--;updCoins();phase='drop';st.textContent='爪仔落緊……';card.hidden=true;snd.fall()}
+tray.addEventListener('click',()=>{if(phase!=='pending')return;tray.hidden=true;const e=chosen,s=e.kind==='story',sa=e.kind==='santa',pn=e.kind==='panettone';
+card.style.setProperty('--c',e.color==='#fff'?'#ffffff':e.color);
+document.getElementById('cardTitle').textContent=s?'❄ 白色蛋 · 祝福':sa?'🎅 Santa 公仔 · 小驚喜':pn?'🎁 Panettone 禮盒 · 小驚喜':'彩色蛋 · 問題';
+document.getElementById('question').textContent=e.text;
+document.getElementById('note').textContent=s?'呢句係送俾你嘅祝福。':sa?'Santa 揀咗你，今日對自己好啲。':pn?'呢個係送俾你嘅小驚喜。':'冇標準答案，真心分享就得。';
+card.hidden=false;card.setAttribute('tabindex','-1');card.focus({preventScroll:true});card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+if(!items.length)spawn();phase='idle';st.textContent=coins<=0?'金幣用完，要再儲。':'仲有 '+coins+' 個金幣，再夾一次！'});
+function startMove(d){dir=d;clearInterval(mv);mv=setInterval(()=>{if(phase==='idle'){cx=Math.max(CH/2+10,Math.min(W-20,cx+dir*3.2));snd.move(3.2,dir*.4);render()}},16)}
+function stopMove(){clearInterval(mv)}
+[['left',-1],['right',1]].forEach(([id,d])=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();startMove(d)});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,stopMove))});
+dropBtn.addEventListener('click',drop);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&phase==='idle'){cx=Math.max(CH/2+10,cx-14);render()}if(e.key==='ArrowRight'&&phase==='idle'){cx=Math.min(W-20,cx+14);render()}});
+spawn();render();requestAnimationFrame(frame);
+</script></body></html>
