@@ -880,6 +880,105 @@ curtainBtn.onclick = () => {
 };
 document.body.appendChild(curtainBtn);
 
+const HUB = [
+  { icon: '🗺️', label: '人生地圖', pos: [-4.2, 3.7, 1.0], links: [['人生地圖', 'life-map.html']] },
+  { icon: '🎰', label: '扭蛋機', pos: [-3.3, 2.1, -3.2], links: [['破局港女扭蛋機', 'gacha-girl.html'], ['聖誕扭蛋機', 'xmas-gacha.html'], ['聖誕夾公仔機', 'xmas-claw.html']] },
+  { icon: '💻', label: 'CONNIE_K1', pos: [4.25, 1.5, 2.65], links: [['CONNIE_K1', 'connie-k1.html']] },
+  { icon: '📚', label: 'Storytelling', pos: [4.5, 2.8, -0.5], links: [['Storytelling', 'storytelling.html']] },
+  { icon: '🚪', label: '魔法門', pos: [2.0, 1.5, -3.4], links: [['魔法門', 'magic-door.html']] },
+  { icon: '🔮', label: '攪珠機', pos: [-2.2, 2.1, -3.4], links: [['攪珠機', 'lucky-draw.html']] },
+];
+
+const hubJar = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.3, 0.26, 0.55, 24),
+  new THREE.MeshStandardMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.3, depthWrite: false })
+);
+hubJar.position.set(-2.2, 1.56, -3.4);
+scene.add(hubJar);
+const ballCols = [0xe53935, 0xfb8c00, 0xfdd835, 0x43a047, 0x1e88e5, 0x8e24aa, 0xec407a];
+for (let i = 0; i < 24; i++) {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), mat(ballCols[i % 7]));
+  const a = i * 2.4, r = (i % 3) * 0.07;
+  b.position.set(Math.cos(a) * r, -0.2 + Math.floor(i / 6) * 0.11, Math.sin(a) * r);
+  hubJar.add(b);
+}
+
+function hubSprite(icon, label) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(0,0,0,0.65)';
+  g.fillRect(8, 8, 240, 112);
+  g.strokeStyle = '#ffd54f';
+  g.lineWidth = 4;
+  g.strokeRect(8, 8, 240, 112);
+  g.fillStyle = '#fff';
+  g.textAlign = 'center';
+  g.font = '44px sans-serif';
+  g.fillText(icon, 128, 58);
+  g.font = 'bold 26px sans-serif';
+  g.fillText(label, 128, 98);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+  s.scale.set(1.0, 0.5, 1);
+  s.renderOrder = 10;
+  return s;
+}
+
+const hubMarkers = [];
+HUB.forEach((h) => {
+  const s = hubSprite(h.icon, h.label);
+  s.position.set(...h.pos);
+  s.userData = { hub: h, y0: h.pos[1] };
+  scene.add(s);
+  hubMarkers.push(s);
+});
+
+const hubPanel = document.createElement('div');
+hubPanel.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:20;background:rgba(0,0,0,0.88);color:#fff;padding:18px 20px;border-radius:14px;min-width:230px;text-align:center;font-size:16px';
+document.body.appendChild(hubPanel);
+
+function showHub(h) {
+  hubPanel.innerHTML = '';
+  const t = document.createElement('div');
+  t.textContent = h.icon + ' ' + h.label;
+  t.style.cssText = 'font-size:18px;margin-bottom:12px';
+  hubPanel.appendChild(t);
+  h.links.forEach(([name, url]) => {
+    const a = document.createElement('a');
+    a.textContent = name + ' →';
+    a.href = url;
+    a.style.cssText = 'display:block;margin:8px 0;padding:10px 14px;border-radius:8px;background:#ffc107;color:#000;text-decoration:none;font-weight:bold';
+    hubPanel.appendChild(a);
+  });
+  const x = document.createElement('button');
+  x.textContent = '關閉';
+  x.style.cssText = 'margin-top:8px;padding:8px 18px;border:none;border-radius:8px;background:#555;color:#fff;font-size:15px';
+  x.onclick = () => { hubPanel.style.display = 'none'; };
+  hubPanel.appendChild(x);
+  hubPanel.style.display = 'block';
+}
+
+const hubRay = new THREE.Raycaster();
+const hubPtr = new THREE.Vector2();
+let hubDX = 0, hubDY = 0;
+renderer.domElement.addEventListener('pointerdown', (e) => { hubDX = e.clientX; hubDY = e.clientY; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (Math.abs(e.clientX - hubDX) > 5 || Math.abs(e.clientY - hubDY) > 5) return;
+  hubPtr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  hubRay.setFromCamera(hubPtr, camera);
+  const hit = hubRay.intersectObjects(hubMarkers, false)[0];
+  if (hit) showHub(hit.object.userData.hub);
+});
+
+(function hubLoop(t) {
+  hubMarkers.forEach((s, i) => { s.position.y = s.userData.y0 + Math.sin(t / 600 + i) * 0.06; });
+  requestAnimationFrame(hubLoop);
+})(0);
+
+
+
 const rodMat = mat(0xcfd8dc);
 const rodBack = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 5.3, 10), rodMat);
 
@@ -1205,5 +1304,8 @@ doorA.rotation.y += ((wardrobeOpen ? 1.6 : 0) - doorA.rotation.y) * 0.08;
 
 
 </script>
+
+<a href="5Croom.html" style="position:fixed;bottom:10px;right:10px;z-index:99;padding:8px 14px;border-radius:8px;background:rgba(0,0,0,0.6);color:#fff;text-decoration:none;font-size:15px">🏠 返回小宇宙</a>
+
 </body>
 </html>
